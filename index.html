@@ -98,6 +98,14 @@
       display: block;
       filter: brightness(0.86) contrast(1.04);
     }
+    .table-bg-img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.92) contrast(1.04);
+    }
     .home-bg-vignette {
       position: absolute;
       inset: 0;
@@ -105,30 +113,41 @@
         radial-gradient(circle at 50% 45%, rgba(8, 13, 22, 0.25) 0%, rgba(6, 10, 18, 0.72) 100%),
         linear-gradient(180deg, rgba(6, 10, 18, 0.35) 0%, rgba(6, 10, 18, 0.15) 45%, rgba(6, 10, 18, 0.6) 100%);
     }
-    body:not(.is-home) .home-bg-img {
+    body.phase-lobby .home-bg-img {
       opacity: 0.14;
       filter: brightness(0.42) blur(4px);
     }
-    body:not(.is-home) .home-bg-vignette {
+    body.phase-lobby .home-bg-vignette {
       background:
         radial-gradient(circle at 50% 0%, rgba(28, 42, 68, 0.72) 0%, rgba(8, 13, 23, 0.94) 70%),
         linear-gradient(180deg, rgba(10, 16, 28, 0.85) 0%, rgba(7, 11, 20, 0.96) 100%);
     }
+    body.is-ingame .home-bg-img {
+      display: none;
+    }
+    body.is-ingame .table-bg-img {
+      display: block;
+    }
+    body.is-ingame .home-bg-vignette {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(6, 10, 18, 0.05) 36%, rgba(4, 8, 15, 0.62) 100%);
+    }
 
     .app-shell {
       width: 100%;
-      max-width: 460px;
+      max-width: none;
+      min-height: 100vh;
       min-height: 100dvh;
-      margin: 0 auto;
+      margin: 0;
       display: flex;
       flex-direction: column;
       position: relative;
       z-index: 1;
-      background: rgba(11, 17, 28, 0.45);
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.65);
+      background: rgba(11, 17, 28, 0.35);
     }
 
-    body.is-home .app-shell {
+    body.is-home .app-shell,
+    body.is-ingame .app-shell {
       background: transparent;
       box-shadow: none;
       border: none;
@@ -812,9 +831,9 @@
 
     /* Parchment Open Book Rules Guide (Mockup #3) */
     .book-modal-frame {
-      width: 100%;
-      max-width: 1080px;
-      max-height: 90dvh;
+      width: 95vw;
+      height: 88vh;
+      max-height: 88vh;
       display: flex;
       flex-direction: column;
       border-radius: 18px;
@@ -822,6 +841,15 @@
       border: 2.5px solid #8a6238;
       box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
       overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .book-modal-frame {
+        width: 90vw;
+        max-width: 1040px;
+        height: 85vh;
+        max-height: 85vh;
+      }
     }
 
     .book-header-bar {
@@ -873,8 +901,10 @@
     }
 
     .parchment-book-body {
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 18px;
+      padding: 20px;
       background:
         radial-gradient(circle at 50% 0%, rgba(255, 250, 236, 0.75), transparent 60%),
         linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
@@ -1333,23 +1363,21 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 60;
       background: rgba(4, 7, 14, 0.8);
       backdrop-filter: blur(6px);
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       padding: 12px;
     }
 
-    @media (min-width: 500px) {
-      .modal-backdrop { align-items: center; }
-    }
-
     .modal-sheet {
-      width: 100%;
-      max-width: 460px;
-      max-height: 88dvh;
+      width: 95vw;
+      max-width: 1120px;
+      max-height: 88vh;
       overflow-y: auto;
       background: linear-gradient(180deg, #172133 0%, #101725 100%);
       border: 1.5px solid var(--border-strong);
@@ -1359,6 +1387,19 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .modal-sheet.modal-sheet-compact {
+      max-width: 500px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { padding: 16px; }
+      .modal-sheet {
+        width: 90vw;
+        max-height: 86vh;
+        padding: 24px;
+      }
     }
 
     .toast-box {
@@ -1466,12 +1507,15 @@
       .lobby-seats-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
+      body.phase-lobby .main-view {
+        width: 94%;
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 18px 0 24px;
+      }
     }
 
     @media (min-width: 860px) {
-      .app-shell {
-        max-width: 1120px;
-      }
       .top-bar {
         padding: 12px 24px;
       }
@@ -1479,8 +1523,20 @@
         display: inline-flex;
       }
       .main-view {
-        padding: 20px 24px calc(104px + var(--safe-bottom));
+        width: 100%;
+        padding: 18px 24px calc(104px + var(--safe-bottom));
         gap: 18px;
+      }
+      body.phase-lobby .main-view {
+        width: 94%;
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 18px 0 24px;
+      }
+      body.is-ingame .main-view {
+        width: 100%;
+        max-width: none;
+        padding: 6px 14px 14px;
       }
       .bottom-bar {
         max-width: 1120px;
@@ -1510,12 +1566,33 @@
       }
       .pc-col-stack {
         gap: 16px;
+        height: 100%;
       }
       .pc-layout-lobby {
         display: grid;
-        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 390px);
-        gap: 18px;
+        grid-template-columns: minmax(0, 1.6fr) minmax(340px, 420px);
+        gap: 20px;
+        flex: 1;
+        min-height: calc(100vh - 110px);
         align-items: stretch;
+      }
+      .lobby-seats-panel {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .lobby-seats-grid {
+        flex: 1;
+        grid-auto-rows: minmax(210px, 1fr);
+      }
+      .chat-box {
+        flex: 1;
+        min-height: 220px;
+      }
+      .chat-log {
+        flex: 1;
+        height: auto;
       }
       .pc-layout-split {
         display: grid;
@@ -1610,7 +1687,25 @@
         padding: 18px 32px;
       }
       .top-bar-inner {
-        max-width: 1520px;
+        max-width: 1680px;
+      }
+      body.is-ingame .top-bar {
+        padding: 6px 24px 0;
+        background: linear-gradient(180deg, rgba(16, 24, 38, 0.95) 0%, rgba(12, 18, 30, 0.86) 100%);
+      }
+      body.is-ingame .top-bar-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+      }
+      body.is-ingame .top-left-cluster {
+        padding-top: 6px;
+        justify-self: start;
+      }
+      body.is-ingame .top-actions {
+        padding-top: 6px;
+        justify-self: end;
       }
       .brand-title {
         font-size: 19px;
@@ -1629,13 +1724,24 @@
       }
       .main-view {
         width: 100%;
-        max-width: 1520px;
+        max-width: 1560px;
         margin: 0 auto;
-        padding: 20px 32px 122px;
-        gap: 20px;
+        padding: 18px 28px 122px;
+        gap: 18px;
       }
       .main-view.no-bottom-bar {
         padding-bottom: 24px;
+      }
+      body.phase-lobby .main-view {
+        width: 94%;
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 18px 0 24px;
+      }
+      body.is-ingame .main-view {
+        width: 100%;
+        max-width: 1680px;
+        padding: 6px 18px 14px;
       }
       .bottom-bar {
         max-width: none;
@@ -1697,7 +1803,7 @@
       .card-center { width: 106px; }
 
       .pc-layout-lobby {
-        grid-template-columns: minmax(0, 1.65fr) minmax(370px, 420px);
+        grid-template-columns: minmax(0, 1.65fr) minmax(370px, 430px);
         gap: 22px;
       }
       .lobby-seats-grid {
@@ -1714,7 +1820,8 @@
         font-size: 17px;
       }
       .chat-log {
-        height: 190px;
+        height: auto;
+        flex: 1;
         font-size: 14px;
       }
       .deck-grid {
@@ -1755,17 +1862,9 @@
       .pc-layout-day .timer-display {
         font-size: 68px;
       }
-      #day-memo-textarea {
-        min-height: 280px;
-        font-size: 16px;
-      }
       .pc-layout-result {
         grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
         gap: 24px;
-      }
-      .modal-sheet {
-        max-width: 1180px;
-        padding: 26px;
       }
       .pc-rules-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1780,12 +1879,437 @@
       }
     }
 
+    /* Tavern Tabletop In-Game Layout (Mockup #5) */
+    .tabletop-phase-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      order: 3;
+      margin-top: 4px;
+    }
+    body.is-ingame .tabletop-phase-banner {
+      display: flex;
+    }
+    @media (min-width: 1024px) {
+      .tabletop-phase-banner {
+        width: auto;
+        order: 0;
+        margin-top: -6px;
+      }
+    }
+    .tt-trapezoid-border {
+      clip-path: polygon(0 0, 100% 0, 91.5% 100%, 8.5% 100%);
+      background: linear-gradient(180deg, rgba(242, 198, 106, 0.85), rgba(168, 114, 30, 0.92));
+      padding: 0 2px 2px;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+    }
+    .tt-trapezoid-face {
+      clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
+      background: linear-gradient(180deg, #1d2b44 0%, #101829 100%);
+      padding: 7px 42px 9px;
+      text-align: center;
+      min-width: 260px;
+    }
+    .tt-banner-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff4d6;
+      letter-spacing: -0.01em;
+    }
+    .tt-banner-clock {
+      font-size: 24px;
+      font-weight: 900;
+      color: #f6d383;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+    }
+    .tt-banner-clock.warn { color: var(--warn); }
+    .tt-banner-clock.urgent { color: var(--wolf); animation: pulseText 1s infinite; }
+    .tt-banner-sub-pill {
+      margin-top: 4px;
+      padding: 3px 16px;
+      border-radius: 999px;
+      background: rgba(11, 17, 29, 0.88);
+      border: 1px solid rgba(216, 169, 86, 0.42);
+      font-size: 11px;
+      font-weight: 700;
+      color: #dce5f7;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .tabletop-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      flex: 1;
+    }
+    #tt-arena { order: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; width: 100%; position: relative; }
+    #tt-memo-drawer { order: 2; }
+    #tt-chat-panel { order: 3; }
+
+    .tt-side-card {
+      background: linear-gradient(180deg, rgba(16, 24, 38, 0.92) 0%, rgba(10, 16, 27, 0.94) 100%);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(216, 169, 86, 0.38);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .tt-memo-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .tt-memo-drawer #day-memo-textarea,
+    #tt-memo-drawer #day-memo-textarea {
+      min-height: 112px;
+      font-size: 13px;
+      padding: 8px 10px;
+      line-height: 1.45;
+      flex: 1;
+    }
+    .tt-chat-system-msg {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(234, 185, 95, 0.14);
+      border: 1px solid rgba(234, 185, 95, 0.42);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tt-chat-log {
+      flex: 1;
+      min-height: 150px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .tt-chat-bubble {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: rgba(25, 36, 56, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .tt-opponents-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
+    .tt-mid-row {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      flex: 1;
+    }
+    .tt-opponents-left, .tt-opponents-right {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: auto;
+      order: 1;
+    }
+    .tt-mid-row > #tt-center-zone {
+      order: 3;
+    }
+    .tt-seat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(13, 20, 33, 0.88);
+      border: 1.5px solid rgba(216, 169, 86, 0.36);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      min-width: 142px;
+      max-width: 210px;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+    }
+    .tt-seat.is-suspected {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.32), 0 10px 24px rgba(0, 0, 0, 0.6);
+    }
+    .tt-seat.selected-danger {
+      border-color: var(--wolf);
+      background: rgba(68, 20, 26, 0.92);
+      box-shadow: 0 0 0 2px rgba(217, 76, 76, 0.45), 0 10px 24px rgba(0, 0, 0, 0.65);
+    }
+    .tt-seat-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .tt-seat-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(234, 185, 95, 0.7);
+      flex-shrink: 0;
+    }
+    .tt-seat-mini-cards {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
+    }
+    .tt-seat-actions {
+      display: flex;
+      gap: 5px;
+      width: 100%;
+    }
+    .tt-mini-btn {
+      flex: 1;
+      min-height: 28px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(34, 48, 72, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #dce5f7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .tt-mini-btn.active-warn {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+    .tt-mini-btn.active-gold {
+      background: linear-gradient(180deg, #e0ac4a, #a8721e);
+      border-color: #f7d98c;
+      color: #1f1305;
+    }
+    .tt-mini-btn.active-danger {
+      background: linear-gradient(180deg, #b8423e, #7c2320);
+      border-color: #fda4af;
+      color: #fff;
+    }
+
+    #tt-center-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+    .tt-center-cards-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tt-center-card-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .tt-center-card-label {
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(14, 21, 34, 0.92);
+      border: 1px solid rgba(216, 169, 86, 0.45);
+      color: #f6e7c7;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tt-center-panel {
+      width: 100%;
+      max-width: 680px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(14, 21, 34, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(216, 169, 86, 0.46);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(212, 168, 79, 0.48) rgba(10, 15, 28, 0.35);
+    }
+    .tt-center-panel::-webkit-scrollbar { width: 7px; }
+    .tt-center-panel::-webkit-scrollbar-track { background: rgba(10, 15, 28, 0.45); border-radius: 999px; }
+    .tt-center-panel::-webkit-scrollbar-thumb { background: rgba(212, 168, 79, 0.48); border-radius: 999px; }
+    .tt-center-panel::-webkit-scrollbar-thumb:hover { background: rgba(236, 198, 114, 0.72); }
+
+    .tt-bottom-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 780px;
+      position: relative;
+    }
+    .tt-my-card-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .tt-my-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(13, 20, 33, 0.92);
+      border: 1.5px solid rgba(234, 185, 95, 0.52);
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff6de;
+    }
+    .tt-my-card-glow {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(44, 72, 114, 0.92) 0%, rgba(20, 32, 54, 0.97) 100%);
+      border: 2px solid #8cbcff;
+      box-shadow: 0 0 24px rgba(108, 168, 255, 0.38), 0 12px 26px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .tt-my-card-glow:hover { transform: translateY(-2px); }
+    .tt-my-card-tag {
+      margin-top: -15px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #4b79b8, #274878);
+      border: 1.5px solid #b8d8ff;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+    .tt-my-card-note {
+      max-width: 152px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #eef4ff;
+      text-align: center;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+    .tt-bottom-dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(12, 18, 30, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(216, 169, 86, 0.42);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+    .tt-bottom-dock .btn {
+      width: auto;
+      flex: 1 1 130px;
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+    .tt-emote-popover {
+      position: absolute;
+      bottom: 62px;
+      right: 8px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 340px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(17, 25, 40, 0.96);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+    }
+
+    @media (min-width: 760px) {
+      .tt-mid-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+      }
+      .tt-opponents-left, .tt-opponents-right, .tt-mid-row > #tt-center-zone {
+        order: 0;
+      }
+      .tt-opponents-left, .tt-opponents-right {
+        flex-direction: column;
+        width: auto;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .tabletop-shell {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr) 290px;
+        gap: 14px;
+        flex: 1;
+        min-height: calc(100vh - 102px);
+        align-items: stretch;
+      }
+      #tt-memo-drawer { order: 1; max-height: calc(100vh - 110px); }
+      #tt-arena { order: 2; }
+      #tt-chat-panel { order: 3; max-height: calc(100vh - 110px); }
+      .tt-chat-log { max-height: none; }
+    }
+
+    @media (min-width: 1360px) {
+      .tabletop-shell {
+        grid-template-columns: 300px minmax(0, 1fr) 315px;
+        gap: 18px;
+      }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body class="is-home">
   <div id="home-bg-wrap" class="home-bg-wrap">
     <img id="home-bg-img" class="home-bg-img" src="assets/bg-village.webp" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+    <img id="table-bg-img" class="table-bg-img" src="assets/bg-table.webp" alt="" aria-hidden="true" onerror="this.style.display='none'" />
     <div class="home-bg-vignette"></div>
   </div>
 
@@ -1799,6 +2323,15 @@
             <span class="brand-sub" id="top-room-subtitle">멀티플레이어 웹앱</span>
           </div>
         </div>
+        <div class="tabletop-phase-banner" id="tabletop-phase-banner">
+          <div class="tt-trapezoid-border">
+            <div class="tt-trapezoid-face">
+              <div class="tt-banner-title" id="tt-banner-title">낮 (DAY) - 토론 단계</div>
+              <div class="tt-banner-clock" id="tt-banner-clock">05:00</div>
+            </div>
+          </div>
+          <div class="tt-banner-sub-pill" id="tt-banner-sub">자유롭게 토론하고 늑대인간을 찾아내세요!</div>
+        </div>
         <div class="top-actions">
           <div class="top-host-pill hidden" id="top-host-pill">👑 <span id="top-host-name"></span> (방장)</div>
           <div class="top-stats-bar hidden" id="top-stats-bar">
@@ -1807,7 +2340,7 @@
           </div>
           <span class="mode-badge local" id="top-mode-badge">로컬 테스트</span>
           <button type="button" class="icon-pill" id="btn-open-rules" title="직업 도감 및 규칙">📖 규칙</button>
-          <button type="button" class="icon-pill" id="btn-open-firebase" title="Firebase 설정">⚙️</button>
+          <button type="button" class="icon-pill" id="btn-open-firebase" title="게임 모드 설정">⚙️</button>
         </div>
       </div>
     </header>
@@ -1819,7 +2352,7 @@
   <div id="toast-container" class="hidden"></div>
   <div id="modal-container"></div>
 
-  <script>
+  <script type="module">
     "use strict";
 
     // =========================================================================
@@ -1895,7 +2428,7 @@
         max: 2,
         priority: 3,
         hasNightInput: false,
-        cardImage: "",
+        cardImage: "cards/mason.webp",
         summary: "다른 프리메이슨이 누구인지 서로 확인합니다. (2장 모두 세팅 권장)"
       },
       seer: {
@@ -3112,6 +3645,9 @@
         doppCopiedRole: null,
         // DAY
         dayPrivacyOpen: false,
+        suspectIds: [],
+        memoDrawerCollapsed: false,
+        emoteMenuOpen: false,
         // VOTE
         voteSelectedId: null,
         voteConfirmPending: false,
@@ -3143,6 +3679,7 @@
       appState.adapter = localAdapterSingleton;
       return appState.adapter;
     }
+    window.getActiveAdapter = getActiveAdapter;
 
     function showToast(message, isError = false) {
       const box = document.getElementById("toast-container");
@@ -3356,7 +3893,7 @@
           }
 
           if (prevPhase !== roomData.phase || prevRound !== roomData.round) {
-            resetLocalUiForNewPhase();
+            resetLocalUiForNewPhase(prevPhase, roomData.phase, prevRound, roomData.round);
             clearPhaseTimers();
           }
 
@@ -3369,7 +3906,9 @@
       );
     }
 
-    function resetLocalUiForNewPhase() {
+    function resetLocalUiForNewPhase(prevPhase = null, nextPhase = null, prevRound = null, nextRound = null) {
+      const sameRound = prevRound !== null && nextRound !== null && prevRound === nextRound && nextPhase !== "LOBBY";
+      const keepPreVote = sameRound && prevPhase === "DAY" && nextPhase === "VOTE";
       appState.localUi.cardRevealed = false;
       appState.localUi.seerMode = "player";
       appState.localUi.nightTargetPlayers = [];
@@ -3378,7 +3917,13 @@
       appState.localUi.doppCopyTargetId = null;
       appState.localUi.doppCopiedRole = null;
       appState.localUi.dayPrivacyOpen = false;
-      appState.localUi.voteSelectedId = null;
+      appState.localUi.emoteMenuOpen = false;
+      if (!sameRound) {
+        appState.localUi.suspectIds = [];
+      }
+      if (!keepPreVote) {
+        appState.localUi.voteSelectedId = null;
+      }
       appState.localUi.voteConfirmPending = false;
       appState.localUi.resultLogOpen = false;
     }
@@ -3838,9 +4383,15 @@
       const statsBar = document.getElementById("top-stats-bar");
       const statTime = document.getElementById("top-stat-time");
       const statCards = document.getElementById("top-stat-cards");
+      const bannerTitle = document.getElementById("tt-banner-title");
+      const bannerClock = document.getElementById("tt-banner-clock");
+      const bannerSub = document.getElementById("tt-banner-sub");
 
       const room = appState.room;
+      const inGame = !!(room && room.phase !== "LOBBY");
       document.body.classList.toggle("is-home", !room);
+      document.body.classList.toggle("phase-lobby", !!(room && room.phase === "LOBBY"));
+      document.body.classList.toggle("is-ingame", inGame);
 
       if (appState.mode === "firebase") {
         badge.textContent = "Firebase 실시간";
@@ -3860,19 +4411,60 @@
           VOTE: "최종 투표",
           RESULT: "게임 결과"
         };
-        const pCount = (room.playerOrder || []).length;
+        const order = room.playerOrder || [];
+        const pCount = order.length;
         const hostNick = room.players?.[room.hostId]?.nickname || "방장";
         const daySec = Number(room.dayDurationSec) || 300;
         const dayLabel = daySec >= 60 ? `${Math.round(daySec / 60)}m` : `${daySec}s`;
         const totalCards = Array.isArray(room.selectedRoles) ? room.selectedRoles.length : 0;
 
-        titleEl.textContent = `방 #${room.roomCode} · ${phaseLabels[room.phase] || ""}`;
-        sub.textContent = `한밤의 늑대인간 · R${room.round} · ${pCount}인 참가`;
-        hostName.textContent = hostNick;
-        hostPill.classList.remove("hidden");
+        if (inGame) {
+          titleEl.textContent = "한밤의 늑대인간";
+          sub.textContent = `PC/Web · ${phaseLabels[room.phase] || ""} · 방 #${room.roomCode} · R${room.round}`;
+          hostPill.classList.add("hidden");
+        } else {
+          titleEl.textContent = `방 #${room.roomCode} · ${phaseLabels[room.phase] || ""}`;
+          sub.textContent = `한밤의 늑대인간 · R${room.round} · ${pCount}인 참가`;
+          hostName.textContent = hostNick;
+          hostPill.classList.remove("hidden");
+        }
+
         statTime.textContent = dayLabel;
         statCards.textContent = `${totalCards}장`;
         statsBar.classList.remove("hidden");
+
+        if (inGame && bannerTitle && bannerClock && bannerSub) {
+          if (room.phase === "ROLE_CHECK") {
+            const readyCount = order.filter((id) => room.roleReady?.[id] === true).length;
+            bannerTitle.textContent = "직업 확인 (ROLE CHECK)";
+            bannerClock.innerHTML = `${readyCount} / ${pCount} 완료`;
+            bannerSub.textContent = "카드를 눌러 초기 직업을 확인하고 준비 완료를 누르세요";
+          } else if (room.phase === "NIGHT") {
+            const doneCount = order.filter((id) => !!room.nightActions?.[id]).length;
+            bannerTitle.textContent = "밤 (NIGHT) - 능력 사용";
+            bannerClock.innerHTML = `${doneCount} / ${pCount} 완료`;
+            bannerSub.textContent = "조용히 밤 행동을 선택하고 제출하세요";
+          } else if (room.phase === "NIGHT_RESOLVE") {
+            bannerTitle.textContent = "밤 결과 확인 (RESOLVE)";
+            bannerClock.innerHTML = `<span id="tt-resolve-clock">확인 중</span>`;
+            bannerSub.textContent = "강도·말썽쟁이·주정뱅이의 교환이 모두 반영되었습니다";
+          } else if (room.phase === "DAY") {
+            bannerTitle.textContent = "낮 (DAY) - 토론 단계";
+            if (!document.getElementById("day-timer-value")) {
+              bannerClock.innerHTML = `<span id="day-timer-value" data-testid="day-timer-value">05:00</span>`;
+            }
+            bannerSub.textContent = "자유롭게 토론하고 늑대인간을 찾아내세요!";
+          } else if (room.phase === "VOTE") {
+            const votedCount = order.filter((id) => !!room.votes?.[id]).length;
+            bannerTitle.textContent = "투표 (VOTE) - 최후의 지목";
+            bannerClock.innerHTML = `${votedCount} / ${pCount} 완료`;
+            bannerSub.textContent = "늑대인간으로 의심되는 플레이어 1명을 지목하세요";
+          } else if (room.phase === "RESULT") {
+            bannerTitle.textContent = "결과 (RESULT) - 게임 종료";
+            bannerClock.innerHTML = "판정 완료";
+            bannerSub.textContent = "초기 직업과 최종 직업을 비교해 보세요";
+          }
+        }
       } else {
         titleEl.textContent = "한밤의 늑대인간";
         sub.textContent = "멀티플레이어 웹앱";
@@ -3972,10 +4564,9 @@
               </div>
               <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
                 ${appState.mode === "firebase"
-                  ? (hasFb ? "Firebase 실시간 서버 연결됨 · 3~10인 멀티플레이" : "Firebase 설정이 필요합니다.")
+                  ? (hasFb ? "Firebase 실시간 서버 연결됨 · 3~10인 멀티플레이" : "온라인 서버 연결 대기 중")
                   : "같은 브라우저 여러 탭/창에서 즉시 로컬 멀티플레이 테스트"}
               </div>
-              ${!hasFb ? `<button type="button" class="btn btn-ghost" id="btn-home-fb-setup" style="min-height:34px;font-size:12px;">⚙️ Firebase 설정 등록</button>` : ""}
             </div>
           </section>
         </div>
@@ -4009,7 +4600,7 @@
 
       document.getElementById("btn-mode-firebase").addEventListener("click", () => {
         if (!getSavedFirebaseConfig()) {
-          openFirebaseModal();
+          showToast("온라인 서버 설정을 찾을 수 없습니다.", true);
           return;
         }
         appState.mode = "firebase";
@@ -4022,9 +4613,6 @@
         localStorage.setItem(LS_PREFERRED_MODE_KEY, "local");
         renderHomeView();
       });
-
-      const fbSetupBtn = document.getElementById("btn-home-fb-setup");
-      if (fbSetupBtn) fbSetupBtn.addEventListener("click", openFirebaseModal);
 
       document.getElementById("btn-home-rules").addEventListener("click", () => openRulesModal("basic"));
 
@@ -4395,7 +4983,7 @@
       root.innerHTML = `
         <div class="pc-layout-lobby">
           <div class="pc-col-stack">
-            <section class="panel" style="display:flex;flex-direction:column;gap:12px;">
+            <section class="panel lobby-seats-panel">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span style="font-size:13px;font-weight:700;color:var(--text-muted);">방 코드</span>
@@ -4500,6 +5088,359 @@
       refreshRoomSettingsModalIfOpen(room);
     }
 
+    // =========================================================================
+    // Tavern Tabletop Shared Shell (ROLE_CHECK ~ RESULT)
+    // =========================================================================
+    function getMemoStorageKey(room) {
+      return `onuw_memo_${room.roomCode}_r${room.round}_${appState.myId}`;
+    }
+
+    function readSavedMemo(room) {
+      try {
+        const raw = sessionStorage.getItem(getMemoStorageKey(room));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { text: parsed?.text || "", tags: parsed?.tags || {} };
+        }
+      } catch (_) {}
+      return { text: "", tags: {} };
+    }
+
+    function renderGameChatMessagesHtml(room) {
+      const msgs = Array.isArray(room.chatMessages) ? room.chatMessages : [];
+      if (msgs.length === 0) {
+        return `<div class="tt-chat-bubble" style="color:var(--text-muted);font-size:12px;">💬 추리 내용이나 주장을 자유롭게 공유하세요.</div>`;
+      }
+      return msgs.map((m) => `
+        <div class="tt-chat-bubble" data-testid="game-chat-line">
+          <div style="font-size:11px;font-weight:800;color:var(--gold-bright);margin-bottom:2px;">
+            ${m.isHost ? "👑 " : ""}${escapeHtml(m.nickname || "플레이어")}
+          </div>
+          <div style="color:#eef3ff;">${escapeHtml(m.text || "")}</div>
+        </div>
+      `).join("");
+    }
+
+    function updateGameChatLog(room, systemMsgText) {
+      const sysEl = document.getElementById("tt-chat-system-msg");
+      if (sysEl && systemMsgText) {
+        sysEl.textContent = systemMsgText;
+      }
+      const chatLog = document.getElementById("game-chat-log");
+      if (chatLog) {
+        const msgs = Array.isArray(room.chatMessages) ? room.chatMessages : [];
+        const prevCount = Number(chatLog.dataset.msgCount || "-1");
+        if (prevCount !== msgs.length || prevCount === -1) {
+          chatLog.innerHTML = renderGameChatMessagesHtml(room);
+          chatLog.dataset.msgCount = String(msgs.length);
+          chatLog.scrollTop = chatLog.scrollHeight;
+        }
+      }
+    }
+
+    function ensureTabletopShell(room, systemMsgText) {
+      setBottomBar("");
+      const existing = document.getElementById("tt-shell-root");
+      if (existing && existing.dataset.round === String(room.round)) {
+        updateGameChatLog(room, systemMsgText);
+        return existing;
+      }
+
+      const root = document.getElementById("app-root");
+      const collapsed = !!appState.localUi.memoDrawerCollapsed;
+      root.innerHTML = `
+        <div class="tabletop-shell" id="tt-shell-root" data-round="${room.round}">
+          <aside class="tt-side-card tt-memo-drawer" id="tt-memo-drawer">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:14px;font-weight:900;color:var(--gold-bright);">📝 밤의 흔적 / 메모</span>
+              <button type="button" class="btn btn-ghost" id="btn-toggle-memo-drawer" style="width:auto;min-height:28px;padding:2px 9px;font-size:12px;">
+                ${collapsed ? "펼치기" : "×"}
+              </button>
+            </div>
+            <div class="tt-memo-body ${collapsed ? "hidden" : ""}" id="tt-memo-body">
+              <div id="tt-memo-static-top" style="display:flex;flex-direction:column;gap:8px;"></div>
+              <div id="tt-memo-day-slot"></div>
+              <div id="tt-memo-static-bot"></div>
+            </div>
+          </aside>
+
+          <section id="tt-arena">
+            <div class="tt-opponents-top" id="tt-opponents-top"></div>
+            <div class="tt-mid-row">
+              <div class="tt-opponents-left" id="tt-opponents-left"></div>
+              <div id="tt-center-zone"></div>
+              <div class="tt-opponents-right" id="tt-opponents-right"></div>
+            </div>
+            <div class="tt-bottom-hero" id="tt-bottom-hero"></div>
+          </section>
+
+          <aside class="tt-side-card" id="tt-chat-panel">
+            <div class="tt-chat-system-msg" id="tt-chat-system-msg">${escapeHtml(systemMsgText || "[시스템] 게임 진행 중")}</div>
+            <div class="tt-chat-log" id="game-chat-log" data-msg-count="-1"></div>
+            <div class="chat-input-bar">
+              <input id="game-chat-input" class="text-input" type="text" maxlength="120" placeholder="대화 또는 추리 입력..." />
+              <button type="button" class="btn btn-ghost" id="btn-send-game-chat" style="min-height:38px;white-space:nowrap;">전송</button>
+            </div>
+          </aside>
+        </div>
+      `;
+
+      document.getElementById("btn-toggle-memo-drawer").addEventListener("click", () => {
+        appState.localUi.memoDrawerCollapsed = !appState.localUi.memoDrawerCollapsed;
+        const body = document.getElementById("tt-memo-body");
+        const btn = document.getElementById("btn-toggle-memo-drawer");
+        if (body) body.classList.toggle("hidden", appState.localUi.memoDrawerCollapsed);
+        if (btn) btn.textContent = appState.localUi.memoDrawerCollapsed ? "펼치기" : "×";
+      });
+
+      const chatInput = document.getElementById("game-chat-input");
+      const chatSendBtn = document.getElementById("btn-send-game-chat");
+      const doSendGameChat = async () => {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        chatInput.value = "";
+        await sendLobbyChat(text);
+      };
+      chatSendBtn.addEventListener("click", doSendGameChat);
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          doSendGameChat();
+        }
+      });
+
+      document.getElementById("tt-bottom-hero").addEventListener("click", async (e) => {
+        if (e.target.closest("#btn-tt-roles-guide")) {
+          openRulesModal("roles");
+          return;
+        }
+        if (e.target.closest("#btn-tt-emote")) {
+          appState.localUi.emoteMenuOpen = !appState.localUi.emoteMenuOpen;
+          const pop = document.getElementById("tt-emote-popover");
+          if (pop) pop.classList.toggle("hidden", !appState.localUi.emoteMenuOpen);
+          return;
+        }
+        const emoteBtn = e.target.closest("[data-emote-msg]");
+        if (emoteBtn) {
+          const msg = emoteBtn.dataset.emoteMsg;
+          appState.localUi.emoteMenuOpen = false;
+          const pop = document.getElementById("tt-emote-popover");
+          if (pop) pop.classList.add("hidden");
+          await sendLobbyChat(msg);
+        }
+      });
+
+      updateGameChatLog(room, systemMsgText);
+      return document.getElementById("tt-shell-root");
+    }
+
+    function splitOpponentsForTable(order, myId) {
+      const myIdx = order.indexOf(myId);
+      const rotated = myIdx >= 0
+        ? order.slice(myIdx + 1).concat(order.slice(0, myIdx))
+        : order.filter((id) => id !== myId);
+      const others = rotated.filter((id) => id !== myId);
+      const n = others.length;
+      if (n <= 1) return { left: [], top: others, right: [] };
+      if (n === 2) return { left: [others[0]], top: [], right: [others[1]] };
+      if (n === 3) return { left: [others[0]], top: [others[1]], right: [others[2]] };
+      if (n <= 5) return { left: [others[0]], top: others.slice(1, -1), right: [others[n - 1]] };
+      return { left: others.slice(0, 2), top: others.slice(2, -2), right: others.slice(-2) };
+    }
+
+    function renderDeckChipsSummaryHtml(room) {
+      const usedCounts = {};
+      (room.selectedRoles || []).forEach((r) => {
+        usedCounts[r] = (usedCounts[r] || 0) + 1;
+      });
+      return `
+        <div style="padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">이번 라운드 구성 (${(room.selectedRoles || []).length}장)</div>
+          <div class="chip-wrap">
+            ${Object.entries(usedCounts).map(([rId, cnt]) => {
+              const d = ROLES[rId];
+              return `<span class="badge ${teamBadgeClass(d?.team || "village")}" style="font-size:10px;">${d?.name || rId}${cnt > 1 ? " ×" + cnt : ""}</span>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabletopOpponentSeat(room, pid, seatIdx, mode) {
+      const players = room.players || {};
+      const nick = players[pid]?.nickname || pid;
+      const isSuspected = appState.localUi.suspectIds.includes(pid);
+      const votes = room.votes || {};
+      const myVote = votes[appState.myId];
+
+      let miniCardsHtml = `
+        <div class="tt-seat-mini-cards" aria-hidden="true">
+          ${[0, 1, 2].map(() => `
+            <div style="width:22px;aspect-ratio:540/760;border-radius:4px;overflow:hidden;border:1px solid rgba(234,185,95,0.45);background:#121928;">
+              <img src="${CARD_BACK_IMAGE}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none'" />
+            </div>
+          `).join("")}
+        </div>
+      `;
+      let statusOrActionsHtml = "";
+      let extraClass = isSuspected ? "is-suspected" : "";
+      let voteBtnAttrs = "";
+      let isVoteClickable = false;
+
+      if (mode === "ROLE_CHECK") {
+        const ok = room.roleReady?.[pid] === true;
+        statusOrActionsHtml = `<span class="badge ${ok ? "badge-village" : "badge-muted"}" style="font-size:11px;">${ok ? "✅ 확인 완료" : "⏳ 확인 중"}</span>`;
+      } else if (mode === "NIGHT") {
+        const done = !!room.nightActions?.[pid];
+        statusOrActionsHtml = `<span class="badge ${done ? "badge-village" : "badge-muted"}" style="font-size:11px;">${done ? "🌙 행동 완료" : "⏳ 밤 진행 중"}</span>`;
+      } else if (mode === "NIGHT_RESOLVE") {
+        const ok = room.resolveReady?.[pid] === true;
+        statusOrActionsHtml = `<span class="badge ${ok ? "badge-village" : "badge-muted"}" style="font-size:11px;">${ok ? "✅ 확인 완료" : "⏳ 확인 중"}</span>`;
+      } else if (mode === "DAY") {
+        const preVoted = appState.localUi.voteSelectedId === pid;
+        statusOrActionsHtml = `
+          <div class="tt-seat-actions">
+            <button type="button" class="tt-mini-btn ${isSuspected ? "active-warn" : ""}" data-tt-suspect="${escapeHtml(pid)}">❓ 의심</button>
+            <button type="button" class="tt-mini-btn ${preVoted ? "active-gold" : ""}" data-tt-prevote="${escapeHtml(pid)}">🗳️ 투표</button>
+          </div>
+        `;
+      } else if (mode === "VOTE") {
+        if (!myVote) {
+          isVoteClickable = true;
+          const selected = appState.localUi.voteSelectedId === pid;
+          if (selected) extraClass += " selected-danger";
+          voteBtnAttrs = `data-vote-pid="${escapeHtml(pid)}" data-testid="vote-target-${escapeHtml(pid)}"`;
+          statusOrActionsHtml = `
+            <span class="tt-mini-btn ${selected ? "active-danger" : ""}" style="width:100%;">
+              ${selected ? "🎯 지목 선택됨" : "🗳️ 투표 선택"}
+            </span>
+          `;
+        } else {
+          const voted = !!votes[pid];
+          const pickedByMe = myVote === pid;
+          if (pickedByMe) extraClass += " selected-danger";
+          statusOrActionsHtml = pickedByMe
+            ? `<span class="badge badge-wolf" style="font-size:11px;">🎯 내 투표 대상</span>`
+            : `<span class="badge ${voted ? "badge-village" : "badge-muted"}" style="font-size:11px;">${voted ? "✔️ 투표 완료" : "⏳ 투표 중"}</span>`;
+        }
+      } else if (mode === "RESULT") {
+        const initId = room.initialRoles?.[pid];
+        const curId = room.currentRoles?.[pid];
+        const res = room.resultSummary || calculateVoteAndResult(room);
+        const died = res.eliminatedIds.includes(pid);
+        const won = res.winnerIds.includes(pid);
+        const curEffId = getEffectiveRole(curId, room.doppelgangerCopiedRole || null);
+        const curDef = ROLES[curEffId];
+        miniCardsHtml = `
+          <div class="tt-seat-mini-cards">
+            ${renderRoleCardArt(initId, { sizeClass: "card-xs" })}
+            ${initId !== curId ? `<span style="color:var(--gold);font-weight:900;font-size:12px;">→</span>${renderRoleCardArt(curId, { sizeClass: "card-xs" })}` : ""}
+          </div>
+        `;
+        statusOrActionsHtml = `
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;">
+            <span class="badge ${teamBadgeClass(curDef?.team || "village")}" style="font-size:10px;">${curDef?.name || curId}</span>
+            ${died ? `<span>💀</span>` : ""}${won ? `<span>🏆</span>` : ""}
+          </div>
+        `;
+      }
+
+      const tag = isVoteClickable ? "button" : "div";
+      const typeAttr = isVoteClickable ? `type="button"` : "";
+      return `
+        <${tag} ${typeAttr} class="tt-seat ${extraClass}" ${voteBtnAttrs} data-seat-pid="${escapeHtml(pid)}">
+          ${miniCardsHtml}
+          <div class="tt-seat-top">
+            <div class="tt-seat-avatar">${avatarSvg(pid, seatIdx)}</div>
+            <div style="min-width:0;flex:1;text-align:left;">
+              <div style="font-size:13px;font-weight:800;color:#fff6e2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(nick)}</div>
+              <div style="font-size:10px;color:${isSuspected ? "#fde68a" : "var(--text-muted)"};font-weight:700;">
+                ${isSuspected ? "⚠️ 의심 중" : "참가자"}
+              </div>
+            </div>
+          </div>
+          ${statusOrActionsHtml}
+        </${tag}>
+      `;
+    }
+
+    function renderTabletopOpponents(room, mode) {
+      const order = room.playerOrder || [];
+      const split = splitOpponentsForTable(order, appState.myId);
+      const seatFor = (pid) => renderTabletopOpponentSeat(room, pid, order.indexOf(pid), mode);
+      const topEl = document.getElementById("tt-opponents-top");
+      const leftEl = document.getElementById("tt-opponents-left");
+      const rightEl = document.getElementById("tt-opponents-right");
+      if (topEl) topEl.innerHTML = split.top.map(seatFor).join("");
+      if (leftEl) leftEl.innerHTML = split.left.map(seatFor).join("");
+      if (rightEl) rightEl.innerHTML = split.right.map(seatFor).join("");
+    }
+
+    function renderCenterCardsRowHtml(opts = {}) {
+      const peekMap = {};
+      (opts.peekedCenter || []).forEach((c) => {
+        peekMap[c.index] = c.role;
+      });
+      return `
+        <div class="tt-center-cards-row">
+          ${[0, 1, 2].map((idx) => {
+            const peekedRole = peekMap[idx];
+            const peekDef = peekedRole ? ROLES[peekedRole] : null;
+            return `
+              <div class="tt-center-card-slot">
+                ${peekedRole
+                  ? renderRoleCardArt(peekedRole, { sizeClass: "card-center" })
+                  : renderRoleCardArt("villager", { showBack: true, sizeClass: "card-center" })}
+                <span class="tt-center-card-label">
+                  ${peekDef ? `👁️ ${escapeHtml(peekDef.name)}` : `중앙 카드 ${idx + 1}`}
+                </span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderBottomHeroHtml(room, opts) {
+      const order = room.playerOrder || [];
+      const myIdx = Math.max(0, order.indexOf(appState.myId));
+      const myInitRole = room.initialRoles?.[appState.myId] || "villager";
+      const myDef = ROLES[myInitRole];
+      const showFace = !!opts.showMyFaceUp;
+      const roleToShow = opts.myRoleToShow || myInitRole;
+      const clickAttr = opts.clickableCardId ? `id="${opts.clickableCardId}"` : "";
+      const emotes = [
+        "🤔 수상한데?",
+        "😇 전 마을 주민이에요!",
+        "😱 억울해요!",
+        "👀 중앙 카드 봤어요!",
+        "🐺 늑대 찾았다!"
+      ];
+      return `
+        <div class="tt-my-card-row">
+          <div class="tt-my-identity">
+            <div class="tt-seat-avatar" style="width:32px;height:32px;">${avatarSvg(appState.myId, myIdx)}</div>
+            <span>나 (${showFace ? escapeHtml(ROLES[roleToShow]?.name || myDef?.name || roleToShow) : "비공개"})</span>
+          </div>
+          <div class="tt-my-card-glow" ${clickAttr} data-testid="tt-my-card-widget">
+            <span class="tt-my-card-tag">내 카드</span>
+            ${renderRoleCardArt(roleToShow, { showBack: !showFace, sizeClass: "card-md" })}
+            <div class="tt-my-card-note">${opts.cardCaption || "클릭하여 확인"}</div>
+          </div>
+        </div>
+        <div class="tt-bottom-dock">
+          ${opts.primaryActionHtml || ""}
+          <button type="button" class="btn btn-slate" id="btn-tt-roles-guide">📖 직업 요약</button>
+          <button type="button" class="btn btn-slate" id="btn-tt-emote">😊 감정 표현</button>
+        </div>
+        <div class="tt-emote-popover ${appState.localUi.emoteMenuOpen ? "" : "hidden"}" id="tt-emote-popover">
+          ${emotes.map((msg) => `
+            <button type="button" class="btn btn-ghost" data-emote-msg="${escapeHtml(msg)}" style="min-height:32px;padding:4px 9px;font-size:12px;">${escapeHtml(msg)}</button>
+          `).join("")}
+        </div>
+      `;
+    }
+
     // --- Phase 2: ROLE_CHECK ---
     function renderRoleCheckPhase(room) {
       const order = room.playerOrder || [];
@@ -4512,7 +5453,6 @@
 
       const sig = `ROLE_CHECK:${room.round}`;
       if (appState.renderedSignature === sig) {
-        // 준비 현황만 부분 갱신 (카드 열림 상태 및 깜빡임 방지)
         const statusEl = document.getElementById("role-ready-status");
         if (statusEl) {
           statusEl.innerHTML = renderRoleReadyChips(order, players, readyMap, readyCount);
@@ -4522,41 +5462,78 @@
           btn.disabled = isReady;
           btn.textContent = isReady ? `✅ 확인 완료 (${readyCount}/${order.length})` : "직업 확인 완료 (준비)";
         }
+        renderTabletopOpponents(room, "ROLE_CHECK");
+        updateGameChatLog(room, "[시스템] 각자 초기 직업을 비공개로 확인하세요.");
         return;
       }
       appState.renderedSignature = sig;
 
-      const root = document.getElementById("app-root");
-      root.innerHTML = `
-        <div class="pc-layout-split">
-          <section class="panel" style="text-align:center;">
-            <div class="panel-title" style="justify-content:center;">
-              <span>초기 직업 확인</span>
-            </div>
-            <p class="muted-note" style="margin:0 0 12px;">주변 사람이 보지 않도록 주의하며 카드를 클릭(또는 터치)해 확인하세요.</p>
+      ensureTabletopShell(room, "[시스템] 각자 초기 직업을 비공개로 확인하세요.");
+      renderTabletopOpponents(room, "ROLE_CHECK");
 
-            <div class="flip-stage">
-              <div class="flip-card ${appState.localUi.cardRevealed ? `face-up team-${def.team}` : "face-down"}" id="btn-flip-my-card" data-testid="btn-flip-my-card">
-                ${appState.localUi.cardRevealed ? renderRevealedCardInner(def) : `
-                  ${renderRoleCardArt(myRole, { showBack: true, sizeClass: "card-xl" })}
-                  <div style="font-weight:800;font-size:17px;color:var(--gold);margin-top:4px;">클릭 또는 터치하여 내 직업 보기</div>
-                  <div class="muted-note">한 번 더 누르면 다시 숨깁니다</div>
-                `}
-              </div>
-            </div>
-          </section>
+      const staticTop = document.getElementById("tt-memo-static-top");
+      const daySlot = document.getElementById("tt-memo-day-slot");
+      const staticBot = document.getElementById("tt-memo-static-bot");
+      if (daySlot) daySlot.innerHTML = "";
+      if (staticTop) {
+        staticTop.innerHTML = `
+          <div class="panel" style="padding:10px 12px;background:rgba(255,255,255,0.04);">
+            <div style="font-size:13px;font-weight:800;color:var(--gold-bright);margin-bottom:4px;">1단계 · 초기 직업 확인</div>
+            <div class="muted-note" style="font-size:12px;">주변 사람이 보지 않도록 주의하며 테이블 중앙 카드를 클릭해 내 직업을 확인하세요.</div>
+          </div>
+        `;
+      }
+      if (staticBot) staticBot.innerHTML = renderDeckChipsSummaryHtml(room);
 
-          <section class="panel" id="role-ready-status">
+      const centerZone = document.getElementById("tt-center-zone");
+      centerZone.innerHTML = `
+        <div class="tt-center-panel" style="text-align:center;">
+          <div class="panel-title" style="justify-content:center;margin-bottom:8px;">
+            <span>초기 직업 확인</span>
+          </div>
+          <div class="flip-stage">
+            <div class="flip-card ${appState.localUi.cardRevealed ? `face-up team-${def.team}` : "face-down"}" id="btn-flip-my-card" data-testid="btn-flip-my-card">
+              ${appState.localUi.cardRevealed ? renderRevealedCardInner(def) : `
+                ${renderRoleCardArt(myRole, { showBack: true, sizeClass: "card-lg" })}
+                <div style="font-weight:800;font-size:16px;color:var(--gold);margin-top:4px;">클릭 또는 터치하여 내 직업 보기</div>
+                <div class="muted-note">한 번 더 누르면 다시 숨깁니다</div>
+              `}
+            </div>
+          </div>
+          <div id="role-ready-status" style="margin-top:12px;">
             ${renderRoleReadyChips(order, players, readyMap, readyCount)}
-          </section>
+          </div>
         </div>
       `;
 
-      setBottomBar(`
-        <button type="button" class="btn btn-village" id="btn-role-ready" data-testid="btn-role-ready" ${isReady ? "disabled" : ""}>
-          ${isReady ? `✅ 확인 완료 (${readyCount}/${order.length})` : "직업 확인 완료 (준비)"}
-        </button>
-      `);
+      const syncBottomCardWidget = () => {
+        const liveRoom = appState.room || room;
+        const liveOrder = liveRoom.playerOrder || [];
+        const liveReadyMap = liveRoom.roleReady || {};
+        const liveReadyCount = liveOrder.filter((id) => liveReadyMap[id] === true).length;
+        const liveIsReady = liveReadyMap[appState.myId] === true;
+        const bottomHero = document.getElementById("tt-bottom-hero");
+        bottomHero.innerHTML = renderBottomHeroHtml(liveRoom, {
+          showMyFaceUp: appState.localUi.cardRevealed,
+          myRoleToShow: myRole,
+          clickableCardId: "tt-my-card-flip-proxy",
+          cardCaption: appState.localUi.cardRevealed ? `${def.name} (${def.teamLabel})` : "카드를 눌러 확인",
+          primaryActionHtml: `
+            <button type="button" class="btn btn-village" id="btn-role-ready" data-testid="btn-role-ready" ${liveIsReady ? "disabled" : ""}>
+              ${liveIsReady ? `✅ 확인 완료 (${liveReadyCount}/${liveOrder.length})` : "직업 확인 완료 (준비)"}
+            </button>
+          `
+        });
+        document.getElementById("btn-role-ready").addEventListener("click", submitRoleReady);
+        const proxy = document.getElementById("tt-my-card-flip-proxy");
+        if (proxy) {
+          proxy.addEventListener("click", () => {
+            document.getElementById("btn-flip-my-card")?.click();
+          });
+        }
+      };
+
+      syncBottomCardWidget();
 
       document.getElementById("btn-flip-my-card").addEventListener("click", () => {
         appState.localUi.cardRevealed = !appState.localUi.cardRevealed;
@@ -4564,19 +5541,18 @@
         card.className = `flip-card ${appState.localUi.cardRevealed ? `face-up team-${def.team}` : "face-down"}`;
         card.innerHTML = appState.localUi.cardRevealed
           ? renderRevealedCardInner(def)
-          : `${renderRoleCardArt(myRole, { showBack: true, sizeClass: "card-xl" })}<div style="font-weight:800;font-size:17px;color:var(--gold);margin-top:4px;">클릭 또는 터치하여 내 직업 보기</div><div class="muted-note">한 번 더 누르면 다시 숨깁니다</div>`;
+          : `${renderRoleCardArt(myRole, { showBack: true, sizeClass: "card-lg" })}<div style="font-weight:800;font-size:16px;color:var(--gold);margin-top:4px;">클릭 또는 터치하여 내 직업 보기</div><div class="muted-note">한 번 더 누르면 다시 숨깁니다</div>`;
+        syncBottomCardWidget();
       });
-
-      document.getElementById("btn-role-ready").addEventListener("click", submitRoleReady);
     }
 
     function renderRevealedCardInner(def) {
       return `
         <div class="reveal-card-layout">
-          ${renderRoleCardArt(def.id, { sizeClass: "card-xl" })}
+          ${renderRoleCardArt(def.id, { sizeClass: "card-lg" })}
           <div class="reveal-card-meta">
             <span class="badge ${teamBadgeClass(def.team)}">${def.teamLabel}</span>
-            <div style="font-size:26px;font-weight:900;color:#fff;" data-testid="my-initial-role-name">${def.name}</div>
+            <div style="font-size:24px;font-weight:900;color:#fff;" data-testid="my-initial-role-name">${def.name}</div>
             <div class="muted-note">${escapeHtml(def.summary)}</div>
             <div style="font-size:12px;color:var(--gold);margin-top:4px;">(카드를 다시 누르면 뒷면으로 숨겨집니다)</div>
           </div>
@@ -4586,11 +5562,11 @@
 
     function renderRoleReadyChips(order, players, readyMap, readyCount) {
       return `
-        <div class="panel-title">
+        <div class="panel-title" style="margin-bottom:6px;">
           <span>준비 현황</span>
           <span class="badge badge-gold">${readyCount} / ${order.length}명</span>
         </div>
-        <div class="chip-wrap">
+        <div class="chip-wrap" style="justify-content:center;">
           ${order.map((pid) => {
             const ok = readyMap[pid] === true;
             const name = players[pid]?.nickname || pid;
@@ -4742,70 +5718,95 @@
         if (statusEl) {
           statusEl.innerHTML = renderNightProgressPanel(order, players, room.nightActions || {}, doneCount);
         }
+        renderTabletopOpponents(room, "NIGHT");
+        updateGameChatLog(room, "[시스템] 밤이 되었습니다. 각자 능력을 사용하세요.");
         return;
       }
       appState.renderedSignature = sig;
 
-      const root = document.getElementById("app-root");
+      ensureTabletopShell(room, "[시스템] 밤이 되었습니다. 각자 능력을 사용하세요.");
+      renderTabletopOpponents(room, "NIGHT");
+
       const def = ROLES[myRole];
       const others = order.filter((id) => id !== appState.myId);
       const wolves = order.filter((id) => room.initialRoles?.[id] === "werewolf");
       const masons = order.filter((id) => room.initialRoles?.[id] === "mason");
 
-      if (submitted) {
-        root.innerHTML = `
-          <div class="pc-layout-split">
-            <section class="panel" style="text-align:center;padding:24px 16px;">
-              <div style="font-size:32px;margin-bottom:8px;">🌙</div>
-              <h2 style="margin:0 0 6px;font-size:18px;color:var(--gold);">밤 행동을 제출했습니다</h2>
-              <p class="muted-note" style="margin:0;">다른 플레이어들이 밤을 마칠 때까지 기다려주세요.<br/>전원 완료 시 정해진 우선순위대로 카드 교환이 처리됩니다.</p>
-            </section>
-            <section class="panel" id="night-progress-panel">
-              ${renderNightProgressPanel(order, players, room.nightActions || {}, doneCount)}
-            </section>
+      const staticTop = document.getElementById("tt-memo-static-top");
+      const daySlot = document.getElementById("tt-memo-day-slot");
+      const staticBot = document.getElementById("tt-memo-static-bot");
+      if (daySlot) daySlot.innerHTML = "";
+      if (staticTop) {
+        staticTop.innerHTML = `
+          <div class="panel" style="padding:10px 12px;background:rgba(255,255,255,0.04);">
+            <div style="font-size:13px;font-weight:800;color:var(--gold-bright);margin-bottom:4px;">2단계 · 밤 능력 (${escapeHtml(def.name)})</div>
+            <div class="muted-note" style="font-size:12px;">${escapeHtml(def.summary)}</div>
           </div>
         `;
-        setBottomBar("");
+      }
+      if (staticBot) staticBot.innerHTML = renderDeckChipsSummaryHtml(room);
+
+      const centerZone = document.getElementById("tt-center-zone");
+      const bottomHero = document.getElementById("tt-bottom-hero");
+
+      if (submitted) {
+        centerZone.innerHTML = `
+          <div class="tt-center-panel" style="text-align:center;">
+            <div style="font-size:32px;margin-bottom:6px;">🌙</div>
+            <h2 style="margin:0 0 6px;font-size:18px;color:var(--gold);">밤 행동을 제출했습니다</h2>
+            <p class="muted-note" style="margin:0 0 12px;">다른 플레이어들이 밤을 마칠 때까지 기다려주세요.<br/>전원 완료 시 정해진 우선순위대로 카드 교환이 처리됩니다.</p>
+            <div id="night-progress-panel">
+              ${renderNightProgressPanel(order, players, room.nightActions || {}, doneCount)}
+            </div>
+          </div>
+        `;
+        bottomHero.innerHTML = renderBottomHeroHtml(room, {
+          showMyFaceUp: true,
+          myRoleToShow: myRole,
+          cardCaption: `${def.name} · 행동 완료`,
+          primaryActionHtml: `<button type="button" class="btn btn-slate" disabled>🌙 다른 플레이어 대기 중 (${doneCount}/${order.length})</button>`
+        });
         return;
       }
 
       // 도플갱어 1단계: 복사할 대상 선택
       if (myRole === "doppelganger" && appState.localUi.doppStep === "pick_copy") {
-        root.innerHTML = `
-          <div class="pc-layout-split">
-            <section class="panel">
-              <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-                ${renderRoleCardArt("doppelganger", { sizeClass: "card-sm" })}
-                <div style="min-width:0;flex:1;">
-                  <div class="panel-title" style="margin-bottom:4px;">
-                    <span>🌙 밤 행동 · 도플갱어 (1단계)</span>
-                    <span class="badge badge-dopp">가장 먼저 행동</span>
-                  </div>
-                  <p class="muted-note" style="margin:0;">카드를 복사할 다른 플레이어 1명을 선택하세요.</p>
+        centerZone.innerHTML = `
+          <div class="tt-center-panel">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+              ${renderRoleCardArt("doppelganger", { sizeClass: "card-sm" })}
+              <div style="min-width:0;flex:1;">
+                <div class="panel-title" style="margin-bottom:4px;">
+                  <span>🌙 밤 행동 · 도플갱어 (1단계)</span>
+                  <span class="badge badge-dopp">가장 먼저 행동</span>
                 </div>
+                <p class="muted-note" style="margin:0;">카드를 복사할 다른 플레이어 1명을 선택하세요.</p>
               </div>
-              <div data-testid="night-role-area" data-role="doppelganger" data-step="pick_copy">
-                <div class="choice-grid" id="dopp-copy-grid">
-                  ${others.map((pid) => `
-                    <button type="button" class="choice-card ${appState.localUi.doppCopyTargetId === pid ? "selected" : ""}" data-dopp-target="${escapeHtml(pid)}" data-testid="dopp-target-${escapeHtml(pid)}">
-                      <span>🪞</span><span>${escapeHtml(players[pid]?.nickname || pid)}</span>
-                    </button>
-                  `).join("")}
-                </div>
+            </div>
+            <div data-testid="night-role-area" data-role="doppelganger" data-step="pick_copy">
+              <div class="choice-grid" id="dopp-copy-grid">
+                ${others.map((pid) => `
+                  <button type="button" class="choice-card ${appState.localUi.doppCopyTargetId === pid ? "selected" : ""}" data-dopp-target="${escapeHtml(pid)}" data-testid="dopp-target-${escapeHtml(pid)}">
+                    <span>🪞</span><span>${escapeHtml(players[pid]?.nickname || pid)}</span>
+                  </button>
+                `).join("")}
               </div>
-            </section>
-
-            <section class="panel" id="night-progress-panel">
+            </div>
+            <div id="night-progress-panel" style="margin-top:12px;">
               ${renderNightProgressPanel(order, players, room.nightActions || {}, doneCount)}
-            </section>
+            </div>
           </div>
         `;
-
-        setBottomBar(`
-          <button type="button" class="btn btn-primary" id="btn-dopp-confirm-copy" data-testid="btn-dopp-confirm-copy" ${appState.localUi.doppCopyTargetId ? "" : "disabled"}>
-            선택한 플레이어 카드 복사하기
-          </button>
-        `);
+        bottomHero.innerHTML = renderBottomHeroHtml(room, {
+          showMyFaceUp: true,
+          myRoleToShow: myRole,
+          cardCaption: "도플갱어 · 대상 선택",
+          primaryActionHtml: `
+            <button type="button" class="btn btn-primary" id="btn-dopp-confirm-copy" data-testid="btn-dopp-confirm-copy" ${appState.localUi.doppCopyTargetId ? "" : "disabled"}>
+              선택한 플레이어 카드 복사하기
+            </button>
+          `
+        });
 
         document.querySelectorAll("[data-dopp-target]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -4839,7 +5840,7 @@
         : null;
 
       const doppCopyBanner = isDoppStep2 ? `
-        <div class="panel" style="display:flex;align-items:center;gap:14px;margin-bottom:14px;border-color:#818cf8;background:rgba(129,140,248,0.1);" data-testid="dopp-copied-banner">
+        <div class="panel" style="display:flex;align-items:center;gap:14px;margin-bottom:12px;border-color:#818cf8;background:rgba(129,140,248,0.1);" data-testid="dopp-copied-banner">
           ${renderRoleCardArt(effectiveRole, { sizeClass: "card-md" })}
           <div>
             <span class="badge badge-dopp" style="margin-bottom:4px;">복사 완료</span>
@@ -4859,36 +5860,38 @@
         isDoppelganger: isDoppStep2
       });
 
-      root.innerHTML = `
-        <div class="pc-layout-split">
-          <section class="panel">
-            <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
-              ${renderRoleCardArt(myRole, { sizeClass: "card-sm" })}
-              <div style="min-width:0;flex:1;">
-                <div class="panel-title" style="margin-bottom:4px;">
-                  <span>🌙 밤 행동 · ${isDoppStep2 ? `도플갱어 → ${effDef.name}` : def.name}</span>
-                  <span class="badge ${teamBadgeClass(effDef.team)}">${effDef.teamLabel}</span>
-                </div>
-                <p class="muted-note" style="margin:0;">${escapeHtml(isDoppStep2 ? "복사한 직업의 능력을 사용하세요." : def.summary)}</p>
+      centerZone.innerHTML = `
+        <div class="tt-center-panel">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            ${renderRoleCardArt(myRole, { sizeClass: "card-sm" })}
+            <div style="min-width:0;flex:1;">
+              <div class="panel-title" style="margin-bottom:3px;">
+                <span>🌙 밤 행동 · ${isDoppStep2 ? `도플갱어 → ${effDef.name}` : def.name}</span>
+                <span class="badge ${teamBadgeClass(effDef.team)}">${effDef.teamLabel}</span>
               </div>
+              <p class="muted-note" style="margin:0;">${escapeHtml(isDoppStep2 ? "복사한 직업의 능력을 사용하세요." : def.summary)}</p>
             </div>
-            ${doppCopyBanner}
-            <div data-testid="night-role-area" data-role="${effectiveRole}" data-doppelganger="${isDoppStep2 ? "true" : "false"}">
-              ${actionBodyHtml}
-            </div>
-          </section>
-
-          <section class="panel" id="night-progress-panel">
+          </div>
+          ${doppCopyBanner}
+          <div data-testid="night-role-area" data-role="${effectiveRole}" data-doppelganger="${isDoppStep2 ? "true" : "false"}">
+            ${actionBodyHtml}
+          </div>
+          <div id="night-progress-panel" style="margin-top:12px;">
             ${renderNightProgressPanel(order, players, room.nightActions || {}, doneCount)}
-          </section>
+          </div>
         </div>
       `;
 
-      setBottomBar(`
-        <button type="button" class="btn btn-primary" id="btn-submit-night" data-testid="btn-submit-night">
-          밤을 보냅니다
-        </button>
-      `);
+      bottomHero.innerHTML = renderBottomHeroHtml(room, {
+        showMyFaceUp: true,
+        myRoleToShow: myRole,
+        cardCaption: isDoppStep2 ? `도플갱어 → ${effDef.name}` : def.name,
+        primaryActionHtml: `
+          <button type="button" class="btn btn-primary" id="btn-submit-night" data-testid="btn-submit-night">
+            밤을 보냅니다
+          </button>
+        `
+      });
 
       const effectiveWolfCount = isDoppStep2 && effectiveRole === "werewolf"
         ? wolves.length + 1
@@ -5076,6 +6079,8 @@
       const readyMap = room.resolveReady || {};
       const readyCount = order.filter((id) => readyMap[id] === true).length;
       const isReady = readyMap[appState.myId] === true;
+      const myRole = room.initialRoles?.[appState.myId] || "villager";
+      const myDef = ROLES[myRole];
       const myResult = room.nightResults?.[appState.myId] || {
         title: "밤 결과",
         detail: "조용히 밤을 보냈습니다.",
@@ -5090,11 +6095,29 @@
           btn.disabled = isReady;
           btn.textContent = isReady ? `✅ 확인 완료 (${readyCount}/${order.length})` : "확인 완료 (낮 토론으로)";
         }
+        renderTabletopOpponents(room, "NIGHT_RESOLVE");
+        updateGameChatLog(room, "[시스템] 모든 밤 교환이 처리되었습니다.");
         return;
       }
       appState.renderedSignature = sig;
 
-      const root = document.getElementById("app-root");
+      ensureTabletopShell(room, "[시스템] 모든 밤 교환이 처리되었습니다.");
+      renderTabletopOpponents(room, "NIGHT_RESOLVE");
+
+      const staticTop = document.getElementById("tt-memo-static-top");
+      const daySlot = document.getElementById("tt-memo-day-slot");
+      const staticBot = document.getElementById("tt-memo-static-bot");
+      if (daySlot) daySlot.innerHTML = "";
+      if (staticTop) {
+        staticTop.innerHTML = `
+          <div class="panel" style="padding:10px 12px;background:rgba(234,185,95,0.08);border-color:rgba(234,185,95,0.4);">
+            <div style="font-size:13px;font-weight:800;color:var(--gold-bright);margin-bottom:4px;">내 밤 행동 결과</div>
+            <div style="font-size:12px;color:#fff;line-height:1.45;">${escapeHtml(myResult.detail)}</div>
+          </div>
+        `;
+      }
+      if (staticBot) staticBot.innerHTML = renderDeckChipsSummaryHtml(room);
+
       const revealedBadges = [
         ...(myResult.revealedPlayers || []).map((p) => {
           const r = ROLES[p.role];
@@ -5127,20 +6150,21 @@
         })
       ].join("");
 
-      root.innerHTML = `
-        <div class="pc-layout-centered">
-          <section class="panel" style="border-color:var(--border-strong);text-align:center;">
-            <div class="panel-title" style="justify-content:center;">
+      const centerZone = document.getElementById("tt-center-zone");
+      centerZone.innerHTML = `
+        <div class="tt-center-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="text-align:center;">
+            <div class="panel-title" style="justify-content:center;margin-bottom:4px;">
               <span>✨ 밤 연산 완료 · 결과 확인</span>
             </div>
-            <p class="muted-note" style="margin:0 0 10px;">강도·말썽쟁이·주정뱅이의 교환이 모두 DB에 반영되었습니다.</p>
-            <div class="progress-track" style="margin-bottom:8px;">
+            <p class="muted-note" style="margin:0 0 8px;">강도·말썽쟁이·주정뱅이의 교환이 모두 반영되었습니다.</p>
+            <div class="progress-track" style="margin-bottom:6px;">
               <div class="progress-fill" id="resolve-progress-bar" style="width:100%;"></div>
             </div>
             <div class="muted-note" id="resolve-countdown-text">잠시 후 낮 토론이 시작됩니다...</div>
-          </section>
+          </div>
 
-          <section class="panel" style="border-color:var(--gold);background:rgba(232,189,104,0.08);" data-testid="night-result-card">
+          <div class="panel" style="border-color:var(--gold);background:rgba(232,189,104,0.08);" data-testid="night-result-card">
             <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px;">
               ${escapeHtml(myResult.title || "밤 결과")}
             </div>
@@ -5149,15 +6173,21 @@
             </div>
             ${revealedCardGallery ? `<div class="resolve-cards-gallery">${revealedCardGallery}</div>` : ""}
             ${revealedBadges && !revealedCardGallery ? `<div class="chip-wrap" style="margin-top:10px;">${revealedBadges}</div>` : ""}
-          </section>
+          </div>
         </div>
       `;
 
-      setBottomBar(`
-        <button type="button" class="btn btn-primary" id="btn-resolve-ready" data-testid="btn-resolve-ready" ${isReady ? "disabled" : ""}>
-          ${isReady ? `✅ 확인 완료 (${readyCount}/${order.length})` : "확인 완료 (낮 토론으로)"}
-        </button>
-      `);
+      const bottomHero = document.getElementById("tt-bottom-hero");
+      bottomHero.innerHTML = renderBottomHeroHtml(room, {
+        showMyFaceUp: true,
+        myRoleToShow: myRole,
+        cardCaption: myResult.detail ? escapeHtml(myResult.detail) : `${myDef.name}`,
+        primaryActionHtml: `
+          <button type="button" class="btn btn-primary" id="btn-resolve-ready" data-testid="btn-resolve-ready" ${isReady ? "disabled" : ""}>
+            ${isReady ? `✅ 확인 완료 (${readyCount}/${order.length})` : "확인 완료 (낮 토론으로)"}
+          </button>
+        `
+      });
 
       document.getElementById("btn-resolve-ready").addEventListener("click", submitResolveReady);
 
@@ -5165,10 +6195,13 @@
       const updateResolveBar = () => {
         const rem = Math.max(0, (room.resolveEndsAt || 0) - Date.now());
         const pct = Math.max(0, Math.min(100, (rem / totalMs) * 100));
+        const remSec = Math.ceil(rem / 1000);
         const bar = document.getElementById("resolve-progress-bar");
         const txt = document.getElementById("resolve-countdown-text");
+        const topClk = document.getElementById("tt-resolve-clock");
         if (bar) bar.style.width = pct.toFixed(1) + "%";
-        if (txt) txt.textContent = `${Math.ceil(rem / 1000)}초 후 자동으로 낮으로 이동합니다`;
+        if (txt) txt.textContent = `${remSec}초 후 자동으로 낮으로 이동합니다`;
+        if (topClk) topClk.textContent = `${remSec}초`;
       };
       updateResolveBar();
       appState.phaseTimerInterval = setInterval(updateResolveBar, 150);
@@ -5185,123 +6218,145 @@
 
       const sig = `DAY:${room.round}`;
       if (appState.renderedSignature === sig) {
-        // 중요: 메모장 textarea 포커스/입력값을 지키기 위해 동의 현황만 부분 갱신!
+        // 중요: 메모장 textarea 및 채팅 입력 포커스/입력값을 지키기 위해 동의 현황과 채팅 로그만 부분 갱신!
         const badge = document.getElementById("day-consent-badge");
         if (badge) badge.textContent = `${skipCount} / ${order.length}명 투표 동의`;
         const consentBtn = document.getElementById("btn-day-skip");
         if (consentBtn) {
-          consentBtn.textContent = iAgreed ? `✅ 바로 투표 동의함 (${skipCount}/${order.length})` : `🗳️ 바로 투표로 (${skipCount}/${order.length})`;
-          consentBtn.className = `btn ${iAgreed ? "btn-village" : "btn-secondary"}`;
+          consentBtn.textContent = iAgreed ? `✅ 투표 동의함 (${skipCount}/${order.length})` : `🗳️ 투표하기 (${skipCount}/${order.length})`;
+          consentBtn.className = `btn ${iAgreed ? "btn-village" : "btn-primary"}`;
         }
+        updateGameChatLog(room, "[시스템] 낮이 시작되었습니다.");
         return;
       }
       appState.renderedSignature = sig;
 
+      ensureTabletopShell(room, "[시스템] 낮이 시작되었습니다.");
+
       const myInitialRole = room.initialRoles?.[appState.myId] || "villager";
       const myInitDef = ROLES[myInitialRole];
       const myResult = room.nightResults?.[appState.myId];
+      const savedMemo = readSavedMemo(room);
 
-      // 사용된 직업 목록 카운트
-      const usedCounts = {};
-      (room.selectedRoles || []).forEach((r) => {
-        usedCounts[r] = (usedCounts[r] || 0) + 1;
+      // 저장된 'suspect' 태그와 로컬 의심 목록 동기화
+      Object.entries(savedMemo.tags || {}).forEach(([pid, tag]) => {
+        if (tag === "suspect" && !appState.localUi.suspectIds.includes(pid)) {
+          appState.localUi.suspectIds.push(pid);
+        }
       });
 
-      const memoKey = `onuw_memo_${room.roomCode}_r${room.round}_${appState.myId}`;
-      let savedMemo = { text: "", tags: {} };
-      try {
-        const raw = sessionStorage.getItem(memoKey);
-        if (raw) savedMemo = JSON.parse(raw);
-      } catch (_) {}
+      renderTabletopOpponents(room, "DAY");
 
-      const root = document.getElementById("app-root");
-      root.innerHTML = `
-        <div class="pc-layout-day">
-          <div class="pc-col-stack">
-            <section class="panel" style="text-align:center;">
-              <div class="panel-title" style="justify-content:center;">
-                <span>☀️ 낮 토론 타임</span>
-                <span class="badge badge-gold" id="day-consent-badge">${skipCount} / ${order.length}명 투표 동의</span>
-              </div>
-              <div class="timer-display" id="day-timer-value" data-testid="day-timer-value">05:00</div>
-              <p class="muted-note" style="margin:6px 0 0;">서로 밤에 본 정보를 공유하고 거짓말을 가려내세요!</p>
-            </section>
+      const staticTop = document.getElementById("tt-memo-static-top");
+      const daySlot = document.getElementById("tt-memo-day-slot");
+      const staticBot = document.getElementById("tt-memo-static-bot");
 
-            <section class="panel">
-              <button type="button" class="btn btn-ghost" id="btn-toggle-day-privacy" style="width:100%;justify-content:space-between;">
-                <span>👁️ 내 초기 직업 &amp; 밤 행동 기록 (현재 카드 확인 불가)</span>
-                <span id="day-privacy-arrow">▼</span>
-              </button>
-              <div id="day-privacy-body" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
-                <div style="display:flex;align-items:center;gap:12px;">
-                  ${renderRoleCardArt(myInitialRole, { sizeClass: "card-sm" })}
-                  <div style="min-width:0;flex:1;">
-                    <div style="font-size:14px;font-weight:700;margin-bottom:4px;">
-                      초기 직업: <span style="color:var(--gold);">${myInitDef.name}</span> (${myInitDef.teamLabel})
-                    </div>
-                    <div class="muted-note" style="color:var(--text-main);">
-                      밤 정보: ${escapeHtml(myResult ? myResult.detail : "특이사항 없음")}
-                    </div>
-                  </div>
-                </div>
-                <div class="muted-note" style="margin-top:8px;font-size:11px;">※ 밤이 시작된 뒤에는 최종 카드를 다시 확인할 수 없습니다.</div>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-title"><span>이번 게임 사용 직업 (${(room.selectedRoles || []).length}장)</span></div>
-              <div class="chip-wrap">
-                ${Object.entries(usedCounts).map(([rId, cnt]) => {
-                  const d = ROLES[rId];
-                  return `<span class="badge ${teamBadgeClass(d.team)}">${d.name}${cnt > 1 ? " ×" + cnt : ""}</span>`;
-                }).join("")}
-              </div>
-            </section>
+      if (staticTop) {
+        staticTop.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-gold" id="day-consent-badge">${skipCount} / ${order.length}명 투표 동의</span>
           </div>
 
-          <section class="panel" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="panel-title" style="margin-bottom:0;">
-              <span>📝 추리 메모장 (비공개 · 자동 저장)</span>
+          <div class="panel" style="padding:10px 11px;background:rgba(255,255,255,0.04);">
+            <button type="button" class="btn btn-ghost" id="btn-toggle-day-privacy" style="width:100%;min-height:32px;padding:4px 8px;font-size:12px;justify-content:space-between;">
+              <span>👁️ 내 초기 직업 &amp; 밤 정보</span>
+              <span id="day-privacy-arrow">${appState.localUi.dayPrivacyOpen ? "▲" : "▼"}</span>
+            </button>
+            <div id="day-privacy-body" class="${appState.localUi.dayPrivacyOpen ? "" : "hidden"}" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${renderRoleCardArt(myInitialRole, { sizeClass: "card-xs" })}
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:13px;font-weight:800;color:var(--gold);">${escapeHtml(myInitDef.name)} (${escapeHtml(myInitDef.teamLabel)})</div>
+                  <div style="font-size:11px;color:#e2e8f0;line-height:1.4;margin-top:2px;">${escapeHtml(myResult ? myResult.detail : "특이사항 없음")}</div>
+                </div>
+              </div>
+              <div class="muted-note" style="margin-top:6px;font-size:10px;">※ 밤 시작 후 최종 카드는 다시 볼 수 없습니다.</div>
             </div>
+          </div>
 
-            <div class="memo-player-grid">
-              ${order.map((pid) => {
-                const pName = players[pid]?.nickname || pid;
-                const curTag = (savedMemo.tags && savedMemo.tags[pid]) || "";
-                return `
-                  <div class="memo-player-row">
-                    <span style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                      ${pid === appState.myId ? "⭐ " : ""}${escapeHtml(pName)}
-                    </span>
-                    <select class="select-input" data-memo-tag-pid="${escapeHtml(pid)}" style="min-height:36px;padding:4px 8px;font-size:12px;">
-                      <option value="">추정 직업 선택...</option>
-                      ${ROLE_ORDER.map((rId) => `<option value="${rId}" ${curTag === rId ? "selected" : ""}>${ROLES[rId].name}</option>`).join("")}
-                      <option value="suspect" ${curTag === "suspect" ? "selected" : ""}>⚠️ 의심됨</option>
-                      <option value="clear" ${curTag === "clear" ? "selected" : ""}>✅ 확실한 시민</option>
-                    </select>
-                  </div>
-                `;
-              }).join("")}
-            </div>
+          <div class="memo-player-grid" style="grid-template-columns:1fr;gap:6px;">
+            ${order.map((pid) => {
+              const pName = players[pid]?.nickname || pid;
+              const curTag = (savedMemo.tags && savedMemo.tags[pid]) || "";
+              return `
+                <div class="memo-player-row" style="grid-template-columns:minmax(0,1fr) 118px;gap:6px;">
+                  <span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    ${pid === appState.myId ? "⭐ " : ""}${escapeHtml(pName)}
+                  </span>
+                  <select class="select-input" data-memo-tag-pid="${escapeHtml(pid)}" style="min-height:32px;padding:3px 6px;font-size:11px;">
+                    <option value="">직업/상태...</option>
+                    ${ROLE_ORDER.map((rId) => `<option value="${rId}" ${curTag === rId ? "selected" : ""}>${ROLES[rId].name}</option>`).join("")}
+                    <option value="suspect" ${curTag === "suspect" ? "selected" : ""}>⚠️ 의심됨</option>
+                    <option value="clear" ${curTag === "clear" ? "selected" : ""}>✅ 확실한 시민</option>
+                  </select>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
 
-            <textarea id="day-memo-textarea" data-testid="day-memo-textarea" class="textarea-input" placeholder="예: 철수가 예언자 주장, 영희는 강도로 민수 카드 가져갔다고 함...">${escapeHtml(savedMemo.text || "")}</textarea>
-          </section>
-        </div>
-      `;
+      if (daySlot) {
+        daySlot.innerHTML = `
+          <textarea id="day-memo-textarea" data-testid="day-memo-textarea" class="textarea-input" placeholder="밤에 본 정보와 추리를 자유롭게 메모하세요...">${escapeHtml(savedMemo.text || "")}</textarea>
+        `;
+      }
 
-      setBottomBar(`
-        <div class="btn-row">
-          <button type="button" class="btn ${iAgreed ? "btn-village" : "btn-secondary"}" id="btn-day-skip" data-testid="btn-day-skip">
-            ${iAgreed ? `✅ 바로 투표 동의함 (${skipCount}/${order.length})` : `🗳️ 바로 투표로 (${skipCount}/${order.length})`}
-          </button>
-          ${isHost ? `<button type="button" class="btn btn-primary" id="btn-host-force-vote" data-testid="btn-host-force-vote" style="flex:0.75;">지금 투표</button>` : ""}
-        </div>
-      `);
+      if (staticBot) {
+        staticBot.innerHTML = renderDeckChipsSummaryHtml(room);
+      }
+
+      const renderDayCenterAndBottom = () => {
+        const liveRoom = appState.room || room;
+        const liveOrder = liveRoom.playerOrder || [];
+        const liveSkipMap = liveRoom.daySkipReady || {};
+        const liveSkipCount = liveOrder.filter((id) => liveSkipMap[id] === true).length;
+        const liveAgreed = liveSkipMap[appState.myId] === true;
+        const privacyOpen = !!appState.localUi.dayPrivacyOpen;
+        const centerZone = document.getElementById("tt-center-zone");
+        if (centerZone) {
+          centerZone.innerHTML = renderCenterCardsRowHtml({
+            peekedCenter: privacyOpen ? (myResult?.revealedCenter || []) : []
+          });
+        }
+        const bottomHero = document.getElementById("tt-bottom-hero");
+        if (bottomHero) {
+          bottomHero.innerHTML = renderBottomHeroHtml(liveRoom, {
+            showMyFaceUp: privacyOpen,
+            myRoleToShow: myInitialRole,
+            clickableCardId: "tt-my-card-privacy-btn",
+            cardCaption: privacyOpen
+              ? `${escapeHtml(myInitDef.name)} · ${escapeHtml(myResult ? myResult.detail : "특이사항 없음")}`
+              : "클릭하여 내 밤 정보 보기",
+            primaryActionHtml: `
+              <button type="button" class="btn ${liveAgreed ? "btn-village" : "btn-primary"}" id="btn-day-skip" data-testid="btn-day-skip">
+                ${liveAgreed ? `✅ 투표 동의함 (${liveSkipCount}/${liveOrder.length})` : `🗳️ 투표하기 (${liveSkipCount}/${liveOrder.length})`}
+              </button>
+              ${isHost ? `<button type="button" class="btn btn-secondary" id="btn-host-force-vote" data-testid="btn-host-force-vote" style="flex:0.8;">지금 투표</button>` : ""}
+            `
+          });
+          document.getElementById("btn-day-skip").addEventListener("click", toggleDaySkipVote);
+          if (isHost) {
+            document.getElementById("btn-host-force-vote").addEventListener("click", hostForceVoteNow);
+          }
+          const cardToggleBtn = document.getElementById("tt-my-card-privacy-btn");
+          if (cardToggleBtn) {
+            cardToggleBtn.addEventListener("click", () => {
+              document.getElementById("btn-toggle-day-privacy")?.click();
+            });
+          }
+        }
+      };
+
+      renderDayCenterAndBottom();
 
       document.getElementById("btn-toggle-day-privacy").addEventListener("click", () => {
         appState.localUi.dayPrivacyOpen = !appState.localUi.dayPrivacyOpen;
-        document.getElementById("day-privacy-body").classList.toggle("hidden", !appState.localUi.dayPrivacyOpen);
-        document.getElementById("day-privacy-arrow").textContent = appState.localUi.dayPrivacyOpen ? "▲" : "▼";
+        const privBody = document.getElementById("day-privacy-body");
+        const arrow = document.getElementById("day-privacy-arrow");
+        if (privBody) privBody.classList.toggle("hidden", !appState.localUi.dayPrivacyOpen);
+        if (arrow) arrow.textContent = appState.localUi.dayPrivacyOpen ? "▲" : "▼";
+        renderDayCenterAndBottom();
       });
 
       const persistMemo = () => {
@@ -5310,15 +6365,61 @@
         document.querySelectorAll("[data-memo-tag-pid]").forEach((sel) => {
           if (sel.value) tags[sel.dataset.memoTagPid] = sel.value;
         });
-        sessionStorage.setItem(memoKey, JSON.stringify({ text: textEl ? textEl.value : "", tags }));
+        sessionStorage.setItem(getMemoStorageKey(room), JSON.stringify({ text: textEl ? textEl.value : "", tags }));
       };
 
       document.getElementById("day-memo-textarea").addEventListener("input", persistMemo);
-      root.querySelectorAll("[data-memo-tag-pid]").forEach((sel) => sel.addEventListener("change", persistMemo));
+      document.querySelectorAll("[data-memo-tag-pid]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const pid = sel.dataset.memoTagPid;
+          if (sel.value === "suspect") {
+            if (!appState.localUi.suspectIds.includes(pid)) appState.localUi.suspectIds.push(pid);
+          } else {
+            appState.localUi.suspectIds = appState.localUi.suspectIds.filter((id) => id !== pid);
+          }
+          persistMemo();
+          if (appState.room && appState.room.phase === "DAY") {
+            renderTabletopOpponents(appState.room, "DAY");
+          }
+        });
+      });
 
-      document.getElementById("btn-day-skip").addEventListener("click", toggleDaySkipVote);
-      if (isHost) {
-        document.getElementById("btn-host-force-vote").addEventListener("click", hostForceVoteNow);
+      const arena = document.getElementById("tt-arena");
+      if (arena) {
+        arena.onclick = (e) => {
+          if (!appState.room || appState.room.phase !== "DAY") return;
+          const suspBtn = e.target.closest("[data-tt-suspect]");
+          if (suspBtn) {
+            const pid = suspBtn.dataset.ttSuspect;
+            const list = appState.localUi.suspectIds;
+            const idx = list.indexOf(pid);
+            let nowSuspect = false;
+            if (idx >= 0) {
+              list.splice(idx, 1);
+            } else {
+              list.push(pid);
+              nowSuspect = true;
+            }
+            const tagSel = document.querySelector(`[data-memo-tag-pid="${pid}"]`);
+            if (tagSel) {
+              if (nowSuspect) tagSel.value = "suspect";
+              else if (tagSel.value === "suspect") tagSel.value = "";
+            }
+            persistMemo();
+            renderTabletopOpponents(appState.room, "DAY");
+            return;
+          }
+          const preVoteBtn = e.target.closest("[data-tt-prevote]");
+          if (preVoteBtn) {
+            const pid = preVoteBtn.dataset.ttPrevote;
+            appState.localUi.voteSelectedId = appState.localUi.voteSelectedId === pid ? null : pid;
+            renderTabletopOpponents(appState.room, "DAY");
+            if (appState.localUi.voteSelectedId) {
+              const targetNick = players[pid]?.nickname || pid;
+              showToast(`투표 예약됨: ${targetNick} (투표 단계에서 확정 가능)`);
+            }
+          }
+        };
       }
 
       const updateDayTimer = () => {
@@ -5328,7 +6429,7 @@
         const el = document.getElementById("day-timer-value");
         if (el) {
           el.textContent = `${mm}:${ss}`;
-          el.className = "timer-display" + (remSec <= 15 ? " urgent" : remSec <= 60 ? " warn" : "");
+          el.className = remSec <= 15 ? "urgent" : remSec <= 60 ? "warn" : "";
         }
       };
       updateDayTimer();
@@ -5347,73 +6448,97 @@
       if (appState.renderedSignature === sig) {
         const statusEl = document.getElementById("vote-status-panel");
         if (statusEl) statusEl.innerHTML = renderVoteStatusPanel(order, players, votes, votedCount);
+        renderTabletopOpponents(room, "VOTE");
+        updateGameChatLog(room, "[시스템] 최종 처형 투표가 진행 중입니다.");
         return;
       }
       appState.renderedSignature = sig;
 
-      const root = document.getElementById("app-root");
-      const targets = order.filter((id) => id !== appState.myId);
+      ensureTabletopShell(room, "[시스템] 최종 처형 투표가 진행 중입니다.");
+      const arena = document.getElementById("tt-arena");
+      if (arena) arena.onclick = null;
 
-      if (myVote) {
-        root.innerHTML = `
-          <div class="pc-layout-split">
-            <section class="panel" style="text-align:center;padding:24px 16px;">
-              <div style="font-size:32px;margin-bottom:8px;">🗳️</div>
-              <h2 style="margin:0 0 6px;font-size:18px;color:var(--gold);">투표를 완료했습니다</h2>
-              <p class="muted-note" style="margin:0;">선택한 대상: <strong style="color:#fff;">${escapeHtml(players[myVote]?.nickname || myVote)}</strong><br/>모든 플레이어가 투표를 마치면 결과가 공개됩니다.</p>
-            </section>
-            <section class="panel" id="vote-status-panel">
-              ${renderVoteStatusPanel(order, players, votes, votedCount)}
-            </section>
+      renderTabletopOpponents(room, "VOTE");
+
+      const myInitialRole = room.initialRoles?.[appState.myId] || "villager";
+      const myInitDef = ROLES[myInitialRole];
+      const savedMemo = readSavedMemo(room);
+
+      const staticTop = document.getElementById("tt-memo-static-top");
+      const daySlot = document.getElementById("tt-memo-day-slot");
+      const staticBot = document.getElementById("tt-memo-static-bot");
+      if (daySlot) daySlot.innerHTML = "";
+      if (staticTop) {
+        staticTop.innerHTML = `
+          <div class="panel" style="padding:10px 12px;background:rgba(255,255,255,0.04);">
+            <div style="font-size:12px;font-weight:800;color:var(--gold-bright);margin-bottom:4px;">저장된 내 메모</div>
+            <div class="muted-note" style="font-size:12px;white-space:pre-wrap;">${savedMemo.text ? escapeHtml(savedMemo.text) : "작성한 메모가 없습니다."}</div>
           </div>
         `;
-        setBottomBar("");
+      }
+      if (staticBot) staticBot.innerHTML = renderDeckChipsSummaryHtml(room);
+
+      const centerZone = document.getElementById("tt-center-zone");
+      const bottomHero = document.getElementById("tt-bottom-hero");
+
+      if (myVote) {
+        centerZone.innerHTML = `
+          <div class="tt-center-panel" style="text-align:center;">
+            <div style="font-size:32px;margin-bottom:6px;">🗳️</div>
+            <h2 style="margin:0 0 6px;font-size:18px;color:var(--gold);">투표를 완료했습니다</h2>
+            <p class="muted-note" style="margin:0 0 12px;">선택한 대상: <strong style="color:#fff;">${escapeHtml(players[myVote]?.nickname || myVote)}</strong><br/>모든 플레이어가 투표를 마치면 결과가 공개됩니다.</p>
+            <div id="vote-status-panel">
+              ${renderVoteStatusPanel(order, players, votes, votedCount)}
+            </div>
+          </div>
+        `;
+        bottomHero.innerHTML = renderBottomHeroHtml(room, {
+          showMyFaceUp: false,
+          myRoleToShow: myInitialRole,
+          cardCaption: "투표 완료",
+          primaryActionHtml: `<button type="button" class="btn btn-slate" disabled>✔️ 결과 대기 중 (${votedCount}/${order.length})</button>`
+        });
         return;
       }
 
-      root.innerHTML = `
-        <div class="pc-layout-split">
-          <section class="panel">
-            <div class="panel-title">
-              <span>🗳️ 최종 처형 투표</span>
-              <span class="badge badge-wolf">1명 지목</span>
+      centerZone.innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
+          ${renderCenterCardsRowHtml()}
+          <div class="tt-center-panel" style="max-width:560px;padding:12px 14px;">
+            <div style="font-size:13px;font-weight:800;color:#fda4af;text-align:center;margin-bottom:8px;">
+              👆 위 테이블에서 의심되는 플레이어를 클릭한 뒤 아래 버튼으로 확정하세요 (중앙 카드 처형 불가)
             </div>
-            <p class="muted-note" style="margin:0 0 12px;">
-              늑대인간으로 의심되는 플레이어 1명을 선택하세요. (투표 결과는 전원 완료 후 공개됩니다)
-            </p>
-            <div class="choice-grid" id="vote-choice-grid">
-              ${targets.map((pid) => {
-                const seatIdx = order.indexOf(pid);
-                return `
-                  <button type="button" class="choice-card ${appState.localUi.voteSelectedId === pid ? "selected-danger" : ""}" data-vote-pid="${escapeHtml(pid)}" data-testid="vote-target-${escapeHtml(pid)}">
-                    <span style="width:36px;height:36px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(234,185,95,0.65);flex-shrink:0;display:inline-flex;">
-                      ${avatarSvg(pid, seatIdx >= 0 ? seatIdx : 0)}
-                    </span>
-                    <span>${escapeHtml(players[pid]?.nickname || pid)}</span>
-                  </button>
-                `;
-              }).join("")}
+            <div id="vote-status-panel">
+              ${renderVoteStatusPanel(order, players, votes, votedCount)}
             </div>
-          </section>
-
-          <section class="panel" id="vote-status-panel">
-            ${renderVoteStatusPanel(order, players, votes, votedCount)}
-          </section>
+          </div>
         </div>
       `;
 
-      setBottomBar(`
-        <button type="button" class="btn btn-danger" id="btn-confirm-vote" data-testid="btn-confirm-vote" ${appState.localUi.voteSelectedId ? "" : "disabled"}>
-          ${appState.localUi.voteConfirmPending ? "정말 이 플레이어에게 투표 확정하기" : "선택한 대상에게 투표하기"}
-        </button>
-      `);
+      bottomHero.innerHTML = renderBottomHeroHtml(room, {
+        showMyFaceUp: false,
+        myRoleToShow: myInitialRole,
+        cardCaption: "투표 진행 중",
+        primaryActionHtml: `
+          <button type="button" class="btn btn-danger" id="btn-confirm-vote" data-testid="btn-confirm-vote" ${appState.localUi.voteSelectedId ? "" : "disabled"}>
+            ${appState.localUi.voteConfirmPending ? "정말 이 플레이어에게 투표 확정하기" : "대상을 선택하세요"}
+          </button>
+        `
+      });
 
       const syncVoteButtons = () => {
         const sel = appState.localUi.voteSelectedId;
         document.querySelectorAll("[data-vote-pid]").forEach((btn) => {
-          btn.classList.toggle("selected-danger", btn.dataset.votePid === sel);
+          const isSel = btn.dataset.votePid === sel;
+          btn.classList.toggle("selected-danger", isSel);
+          const mini = btn.querySelector(".tt-mini-btn");
+          if (mini) {
+            mini.classList.toggle("active-danger", isSel);
+            mini.textContent = isSel ? "🎯 지목 선택됨" : "🗳️ 투표 선택";
+          }
         });
         const btn = document.getElementById("btn-confirm-vote");
+        if (!btn) return;
         btn.disabled = !sel;
         if (!sel) {
           btn.textContent = "대상을 선택하세요";
@@ -5426,13 +6551,16 @@
         }
       };
 
-      document.querySelectorAll("[data-vote-pid]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          appState.localUi.voteSelectedId = btn.dataset.votePid;
+      const ttArena = document.getElementById("tt-arena");
+      if (ttArena) {
+        ttArena.onclick = (e) => {
+          const seatBtn = e.target.closest("[data-vote-pid]");
+          if (!seatBtn || !appState.room || appState.room.phase !== "VOTE" || appState.room.votes?.[appState.myId]) return;
+          appState.localUi.voteSelectedId = seatBtn.dataset.votePid;
           appState.localUi.voteConfirmPending = false;
           syncVoteButtons();
-        });
-      });
+        };
+      }
 
       document.getElementById("btn-confirm-vote").addEventListener("click", () => {
         if (!appState.localUi.voteSelectedId) return;
@@ -5465,8 +6593,17 @@
     // --- Phase 7: RESULT ---
     function renderResultPhase(room) {
       const sig = `RESULT:${room.round}`;
-      if (appState.renderedSignature === sig) return;
+      if (appState.renderedSignature === sig) {
+        updateGameChatLog(room, "[시스템] 게임이 종료되었습니다! 결과를 확인하세요.");
+        return;
+      }
       appState.renderedSignature = sig;
+
+      ensureTabletopShell(room, "[시스템] 게임이 종료되었습니다! 결과를 확인하세요.");
+      const arena = document.getElementById("tt-arena");
+      if (arena) arena.onclick = null;
+
+      renderTabletopOpponents(room, "RESULT");
 
       const order = room.playerOrder || [];
       const players = room.players || {};
@@ -5474,75 +6611,74 @@
       const res = room.resultSummary || calculateVoteAndResult(room);
       const iWon = res.winnerIds.includes(appState.myId);
 
+      const staticTop = document.getElementById("tt-memo-static-top");
+      const daySlot = document.getElementById("tt-memo-day-slot");
+      const staticBot = document.getElementById("tt-memo-static-bot");
+      const savedMemo = readSavedMemo(room);
+      if (daySlot) daySlot.innerHTML = "";
+      if (staticTop) {
+        staticTop.innerHTML = `
+          <div class="panel" style="padding:10px 12px;background:rgba(255,255,255,0.04);">
+            <div style="font-size:12px;font-weight:800;color:var(--gold-bright);margin-bottom:4px;">저장된 내 메모</div>
+            <div class="muted-note" style="font-size:12px;white-space:pre-wrap;">${savedMemo.text ? escapeHtml(savedMemo.text) : "작성한 메모가 없습니다."}</div>
+          </div>
+        `;
+      }
+      if (staticBot) staticBot.innerHTML = renderDeckChipsSummaryHtml(room);
+
       let bannerClass = "result-banner";
       if (res.tannerWins && !res.villageWins) bannerClass += " win-tanner";
       else if (res.villageWins && !res.tannerWins) bannerClass += " win-village";
       else if (res.werewolfWins) bannerClass += " win-werewolf";
 
-      const root = document.getElementById("app-root");
-      root.innerHTML = `
-        <div class="pc-layout-result">
-          <section class="${bannerClass} pc-span-full" data-testid="result-banner">
+      const centerZone = document.getElementById("tt-center-zone");
+      centerZone.innerHTML = `
+        <div class="tt-center-panel" style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;max-height:min(33vh, 290px);overflow-y:auto;overflow-x:hidden;">
+          <section class="${bannerClass}" data-testid="result-banner">
             <div style="margin-bottom:6px;">
               <span class="badge ${iWon ? "badge-village" : "badge-wolf"}" style="font-size:13px;padding:4px 12px;" data-testid="my-outcome-badge">
                 ${iWon ? "🏆 나의 승리!" : "💀 나의 패배"}
               </span>
             </div>
-            <h2 style="margin:4px 0;font-size:21px;font-weight:900;color:#fff;" data-testid="result-summary-title">
+            <h2 style="margin:4px 0;font-size:20px;font-weight:900;color:#fff;" data-testid="result-summary-title">
               ${escapeHtml(res.summaryTitle)}
             </h2>
             <p class="muted-note" style="margin:4px 0 0;color:#e2e8f0;">${escapeHtml(res.summaryReason)}</p>
           </section>
 
-          <div class="pc-col-stack">
-            <section class="panel">
-              <div class="panel-title">
-                <span>⚖️ 처형 및 투표 상세</span>
-                ${res.isTiedTopVote ? `<span class="badge badge-wolf">동률 공동 처형</span>` : res.isDispersedVote ? `<span class="badge badge-village">분산 투표 (0명 처형)</span>` : ""}
-              </div>
+          <section class="panel" style="padding:12px 14px;">
+            <div class="panel-title">
+              <span>⚖️ 처형 및 투표 상세</span>
+              ${res.isTiedTopVote ? `<span class="badge badge-wolf">동률 공동 처형</span>` : res.isDispersedVote ? `<span class="badge badge-village">분산 투표 (0명 처형)</span>` : ""}
+            </div>
+            <div style="margin-bottom:8px;">
+              ${res.eliminatedIds.length === 0
+                ? `<div style="font-weight:700;color:var(--village);">모두 1표 이하를 받아 아무도 처형되지 않았습니다.</div>`
+                : `<div style="font-weight:800;color:#fda4af;" data-testid="eliminated-names">처형됨: ${res.eliminatedIds.map((id) => escapeHtml(players[id]?.nickname || id)).join(", ")}</div>`}
+              ${res.hunterKills && res.hunterKills.length > 0
+                ? res.hunterKills.map((hk) => `<div class="muted-note" style="color:var(--gold);margin-top:4px;">🏹 사냥꾼(${escapeHtml(players[hk.hunterId]?.nickname || hk.hunterId)})의 마지막 한 발 → ${escapeHtml(players[hk.targetId]?.nickname || hk.targetId)} 동반 처형!</div>`).join("")
+                : ""}
+            </div>
+            <div class="divider"></div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;">
+              ${order.map((voterId) => {
+                const targetId = room.votes?.[voterId];
+                const voterName = players[voterId]?.nickname || voterId;
+                const targetName = targetId ? (players[targetId]?.nickname || targetId) : "-";
+                const cnt = res.voteCounts?.[voterId] || 0;
+                return `
+                  <div style="display:flex;justify-content:space-between;font-size:12px;">
+                    <span><strong>${escapeHtml(voterName)}</strong> → ${escapeHtml(targetName)}</span>
+                    <span class="muted-note">받은 표: ${cnt}표</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
 
-              <div style="margin-bottom:10px;">
-                ${res.eliminatedIds.length === 0
-                  ? `<div style="font-weight:700;color:var(--village);">모두 1표 이하를 받아 아무도 처형되지 않았습니다.</div>`
-                  : `<div style="font-weight:800;color:#fda4af;" data-testid="eliminated-names">처형됨: ${res.eliminatedIds.map((id) => escapeHtml(players[id]?.nickname || id)).join(", ")}</div>`}
-                ${res.hunterKills && res.hunterKills.length > 0
-                  ? res.hunterKills.map((hk) => `<div class="muted-note" style="color:var(--gold);margin-top:4px;">🏹 사냥꾼(${escapeHtml(players[hk.hunterId]?.nickname || hk.hunterId)})의 마지막 한 발 → ${escapeHtml(players[hk.targetId]?.nickname || hk.targetId)} 동반 처형!</div>`).join("")
-                  : ""}
-              </div>
-
-              <div class="divider"></div>
-              <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px;">
-                ${order.map((voterId) => {
-                  const targetId = room.votes?.[voterId];
-                  const voterName = players[voterId]?.nickname || voterId;
-                  const targetName = targetId ? (players[targetId]?.nickname || targetId) : "-";
-                  const cnt = res.voteCounts?.[voterId] || 0;
-                  return `
-                    <div style="display:flex;justify-content:space-between;font-size:13px;">
-                      <span><strong>${escapeHtml(voterName)}</strong> → ${escapeHtml(targetName)}</span>
-                      <span class="muted-note">받은 표: ${cnt}표</span>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            </section>
-
-            <section class="panel">
-              <button type="button" class="btn btn-ghost" id="btn-toggle-night-log" style="width:100%;justify-content:space-between;">
-                <span>📜 실제 밤 타임라인 복기 (${(room.nightLog || []).length}건)</span>
-                <span id="night-log-arrow">▼</span>
-              </button>
-              <div id="night-log-body" class="hidden" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
-                ${(room.nightLog || []).length === 0
-                  ? `<div class="muted-note">밤 사이 특수 사건이 없었습니다.</div>`
-                  : (room.nightLog || []).map((line, i) => `<div style="font-size:13px;">${i + 1}. ${escapeHtml(line)}</div>`).join("")}
-              </div>
-            </section>
-          </div>
-
-          <section class="panel">
+          <section class="panel" style="padding:12px 14px;">
             <div class="panel-title"><span>🔄 초기 직업 vs 최종 직업</span></div>
-            <div style="display:flex;flex-direction:column;gap:10px;" data-testid="role-compare-list">
+            <div style="display:flex;flex-direction:column;gap:8px;" data-testid="role-compare-list">
               ${order.map((pid) => {
                 const initId = room.initialRoles?.[pid];
                 const curId = room.currentRoles?.[pid];
@@ -5558,12 +6694,12 @@
                 return `
                   <div class="compare-row ${died ? "eliminated" : swapped ? "swapped" : ""}">
                     <div style="min-width:0;">
-                      <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                      <div style="font-weight:800;font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
                         <span>${escapeHtml(players[pid]?.nickname || pid)}</span>
                         ${died ? `<span>💀</span>` : ""}
                         ${won ? `<span>🏆</span>` : ""}
                       </div>
-                      <div class="muted-note" style="font-size:12px;">초기: ${escapeHtml(initLabel)}</div>
+                      <div class="muted-note" style="font-size:11px;">초기: ${escapeHtml(initLabel)}</div>
                     </div>
                     <div class="result-cards-pair">
                       ${renderRoleCardArt(initId, { sizeClass: "card-xs" })}
@@ -5572,14 +6708,14 @@
                     </div>
                     <div style="text-align:right;">
                       <span class="badge ${teamBadgeClass(curEffDef?.team || "village")}">${escapeHtml(curLabel)}</span>
-                      ${swapped ? `<div style="font-size:11px;color:var(--gold);margin-top:3px;">카드 변경됨</div>` : ""}
+                      ${swapped ? `<div style="font-size:10px;color:var(--gold);margin-top:2px;">변경됨</div>` : ""}
                     </div>
                   </div>
                 `;
               }).join("")}
             </div>
 
-            <div class="divider" style="margin:14px 0;"></div>
+            <div class="divider" style="margin:12px 0;"></div>
             <div class="panel-title" style="margin-bottom:8px;"><span>🃏 중앙 카드 (초기 → 최종)</span></div>
             <div class="choice-grid cols-3" data-testid="center-compare-grid">
               ${[0, 1, 2].map((idx) => {
@@ -5590,34 +6726,54 @@
                 const curName = curC === "doppelganger" && doppCopied ? `도플(${ROLES[doppCopied]?.name || doppCopied})` : (ROLES[curC]?.name || curC);
                 const changed = initC !== curC;
                 return `
-                  <div class="choice-card" style="min-height:96px;padding:10px 8px;${changed ? "border-color:var(--gold);" : ""}">
+                  <div class="choice-card" style="min-height:90px;padding:8px 6px;${changed ? "border-color:var(--gold);" : ""}">
                     <span style="font-size:11px;color:var(--text-muted);">중앙 ${idx + 1}</span>
-                    <div class="result-cards-pair">
+                    <div class="result-cards-pair" style="flex-wrap:wrap;justify-content:center;">
                       ${renderRoleCardArt(initC, { sizeClass: "card-xs" })}
                       ${changed ? `<span style="color:var(--gold);font-weight:800;">→</span>${renderRoleCardArt(curC, { sizeClass: "card-xs" })}` : ""}
                     </div>
-                    <span style="font-size:12px;color:${changed ? "var(--gold)" : "#fff"};">${escapeHtml(changed ? `${initName} → ${curName}` : initName)}</span>
+                    <span style="font-size:11px;color:${changed ? "var(--gold)" : "#fff"};">${escapeHtml(changed ? `${initName} → ${curName}` : initName)}</span>
                   </div>
                 `;
               }).join("")}
             </div>
           </section>
+
+          <section class="panel" style="padding:10px 14px;">
+            <button type="button" class="btn btn-ghost" id="btn-toggle-night-log" style="width:100%;justify-content:space-between;">
+              <span>📜 실제 밤 타임라인 복기 (${(room.nightLog || []).length}건)</span>
+              <span id="night-log-arrow">▼</span>
+            </button>
+            <div id="night-log-body" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+              ${(room.nightLog || []).length === 0
+                ? `<div class="muted-note">밤 사이 특수 사건이 없었습니다.</div>`
+                : (room.nightLog || []).map((line, i) => `<div style="font-size:12px;">${i + 1}. ${escapeHtml(line)}</div>`).join("")}
+            </div>
+          </section>
         </div>
       `;
 
-      setBottomBar(
-        isHost
+      const myFinalId = room.currentRoles?.[appState.myId] || room.initialRoles?.[appState.myId] || "villager";
+      const myFinalEff = getEffectiveRole(myFinalId, room.doppelgangerCopiedRole || null);
+      const myFinalDef = ROLES[myFinalEff];
+
+      const bottomHero = document.getElementById("tt-bottom-hero");
+      bottomHero.innerHTML = renderBottomHeroHtml(room, {
+        showMyFaceUp: true,
+        myRoleToShow: myFinalId,
+        cardCaption: `최종: ${escapeHtml(myFinalDef?.name || myFinalId)}`,
+        primaryActionHtml: isHost
           ? `
             <button type="button" class="btn btn-primary" id="btn-play-again" data-testid="btn-play-again">
-              🔁 같은 방에서 다시 하기 (Round ${room.round + 1})
+              🔁 다시 하기 (R${room.round + 1})
             </button>
-            <button type="button" class="btn btn-ghost" id="btn-result-leave">방 나가기</button>
+            <button type="button" class="btn btn-danger" id="btn-result-leave" style="flex:0.7;">나가기</button>
           `
           : `
-            <div class="muted-note" style="text-align:center;">방장이 다음 라운드를 시작할 수 있습니다.</div>
-            <button type="button" class="btn btn-ghost" id="btn-result-leave">방 나가기</button>
+            <button type="button" class="btn btn-slate" disabled style="flex:1.2;">방장 다음 라운드 대기</button>
+            <button type="button" class="btn btn-danger" id="btn-result-leave" style="flex:0.8;">나가기</button>
           `
-      );
+      });
 
       document.getElementById("btn-toggle-night-log").addEventListener("click", () => {
         appState.localUi.resultLogOpen = !appState.localUi.resultLogOpen;
@@ -5929,32 +7085,49 @@
       });
     }
 
-    function openFirebaseModal() {
-      const currentCfg = getSavedFirebaseConfig();
-      const previewVal = currentCfg ? JSON.stringify(currentCfg, null, 2) : "";
+    function openSystemSettingsModal() {
+      const hasCfg = !!getSavedFirebaseConfig();
+      const urlForcedLocal = urlParams.get("mode") === "local";
+      const inRoom = !!appState.roomCode;
+      appState.localUi.activeModal = "system";
+
       const container = document.getElementById("modal-container");
       container.innerHTML = `
         <div class="modal-backdrop" id="modal-backdrop">
-          <div class="modal-sheet">
+          <div class="modal-sheet modal-sheet-compact">
             <div class="panel-title" style="margin:0;">
-              <span>⚙️ Firebase Firestore 연동</span>
+              <span>⚙️ 게임 연결 설정</span>
               <button type="button" class="btn btn-ghost" id="btn-close-modal">닫기</button>
             </div>
-            <p class="muted-note" style="margin:0;">
-              Firebase 콘솔 → 프로젝트 설정 → 웹 앱에서 복사한 <code>firebaseConfig</code> 객체(JS 또는 JSON)를 그대로 붙여넣으세요.
-            </p>
-            <textarea id="fb-config-input" class="textarea-input" style="min-height:150px;font-family:monospace;font-size:12px;" placeholder='{
-  apiKey: "AIzaSy...",
-  authDomain: "my-app.firebaseapp.com",
-  projectId: "my-app",
-  storageBucket: "my-app.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abc"
-}'>${escapeHtml(previewVal)}</textarea>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary" id="btn-save-fb-config">저장 및 연결</button>
-              <button type="button" class="btn btn-ghost" id="btn-clear-fb-config" style="flex:0.5;">초기화</button>
+
+            <div class="panel" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);font-weight:700;">현재 연결 상태</div>
+                <div style="font-size:15px;font-weight:800;color:#fff;margin-top:2px;">
+                  ${appState.mode === "firebase" ? "☁️ 온라인 실시간 멀티플레이" : "🧪 로컬 멀티탭 테스트 모드"}
+                </div>
+              </div>
+              <span class="badge ${appState.mode === "firebase" ? "badge-gold" : "badge-village"}">
+                ${appState.mode === "firebase" ? (hasCfg ? "연결됨" : "대기") : "로컬"}
+              </span>
             </div>
+
+            <div>
+              <div class="field-label">플레이 모드 선택</div>
+              <div class="segmented">
+                <button type="button" class="segmented-btn ${appState.mode === "firebase" ? "active" : ""}" id="btn-sys-mode-fb" ${(urlForcedLocal || !hasCfg) ? "disabled" : ""}>
+                  ☁️ 온라인 멀티플레이
+                </button>
+                <button type="button" class="segmented-btn ${appState.mode === "local" ? "active" : ""}" id="btn-sys-mode-local">
+                  🧪 로컬 멀티탭 테스트
+                </button>
+              </div>
+            </div>
+
+            <p class="muted-note" style="margin:0;line-height:1.5;">
+              친구들과 각자 스마트폰이나 PC에서 함께 플레이할 때는 <strong>온라인 멀티플레이</strong>를, 한 브라우저에서 여러 창으로 테스트할 때는 <strong>로컬 멀티탭</strong> 모드를 이용하세요.
+              ${inRoom ? "<br/>※ 방에 입장한 상태에서는 모드를 변경할 수 없습니다." : ""}
+            </p>
           </div>
         </div>
       `;
@@ -5962,36 +7135,28 @@
       document.getElementById("modal-backdrop").addEventListener("click", (e) => {
         if (e.target.id === "modal-backdrop") closeModal();
       });
-      document.getElementById("btn-save-fb-config").addEventListener("click", async () => {
-        const raw = document.getElementById("fb-config-input").value;
-        const parsed = parseFirebaseConfigInput(raw);
-        if (!parsed) {
-          showToast("유효한 apiKey와 projectId를 찾을 수 없습니다.", true);
+      document.getElementById("btn-sys-mode-fb").addEventListener("click", () => {
+        if (inRoom) {
+          showToast("방에서 나온 뒤 연결 모드를 변경할 수 있습니다.", true);
           return;
         }
-        try {
-          const testAdapter = new FirestoreAdapter(parsed);
-          localStorage.setItem(LS_FIREBASE_CONFIG_KEY, JSON.stringify(parsed));
-          localStorage.setItem(LS_PREFERRED_MODE_KEY, "firebase");
-          appState.adapter = testAdapter;
-          appState.mode = "firebase";
-          closeModal();
-          showToast("Firebase 설정이 저장되었습니다!");
-          if (!appState.roomCode) renderHomeView();
-          else updateHeaderUi();
-        } catch (err) {
-          showToast(err.message, true);
-        }
-      });
-      document.getElementById("btn-clear-fb-config").addEventListener("click", () => {
-        localStorage.removeItem(LS_FIREBASE_CONFIG_KEY);
-        localStorage.setItem(LS_PREFERRED_MODE_KEY, "local");
-        appState.mode = "local";
-        appState.adapter = localAdapterSingleton;
+        if (!hasCfg) return;
+        appState.mode = "firebase";
+        localStorage.setItem(LS_PREFERRED_MODE_KEY, "firebase");
         closeModal();
-        showToast("설정이 초기화되어 로컬 테스트 모드로 전환되었습니다.");
-        if (!appState.roomCode) renderHomeView();
-        else updateHeaderUi();
+        showToast("온라인 실시간 모드로 전환되었습니다.");
+        renderHomeView();
+      });
+      document.getElementById("btn-sys-mode-local").addEventListener("click", () => {
+        if (inRoom) {
+          showToast("방에서 나온 뒤 연결 모드를 변경할 수 있습니다.", true);
+          return;
+        }
+        appState.mode = "local";
+        localStorage.setItem(LS_PREFERRED_MODE_KEY, "local");
+        closeModal();
+        showToast("로컬 멀티탭 테스트 모드로 전환되었습니다.");
+        renderHomeView();
       });
     }
 
@@ -6006,7 +7171,7 @@
       leaveCurrentRoom();
     });
     document.getElementById("btn-open-rules").addEventListener("click", () => openRulesModal());
-    document.getElementById("btn-open-firebase").addEventListener("click", openFirebaseModal);
+    document.getElementById("btn-open-firebase").addEventListener("click", openSystemSettingsModal);
 
     (async function bootstrap() {
       try {
